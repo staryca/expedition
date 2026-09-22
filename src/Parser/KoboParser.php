@@ -166,7 +166,7 @@ readonly class KoboParser
         foreach ($csv->getRecords($header) as $record) {
             $indexContent = $record[KoboTagColumns::INDEX_CONTENT] ? (int) $record[KoboTagColumns::INDEX_CONTENT] : null;
             $tag = $record[KoboTagColumns::TAG] ?? null;
-            if ($tag === 'other') {
+            if ($tag === 'other' || $tag === '0' || $tag === 'няма ў спісе, дадаць новы тэг') {
                 $tag = $record[KoboTagColumns::TAG_OTHER] ?? null;
             }
 
