@@ -22,7 +22,7 @@ use PHPUnit\Framework\TestCase;
 
 class VopisDetailedHandlerTest extends TestCase
 {
-    private readonly VopisDetailedHandler $handler;
+    private VopisDetailedHandler $handler;
 
     public function setUp(): void
     {

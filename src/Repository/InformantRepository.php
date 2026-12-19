@@ -107,7 +107,6 @@ class InformantRepository extends ServiceEntityRepository
             ->setParameter('place', $place)
             ->orderBy('i.firstName', 'ASC')
             ->getQuery()
-            ->getResult()
-            ;
+            ->getResult();
     }
 }

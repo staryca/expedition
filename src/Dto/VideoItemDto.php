@@ -38,7 +38,7 @@ class VideoItemDto extends PlaceDto
     public ?string $informantsText = null;
 
     // To reportBlock
-    /** @var array<int> $informantKeys */
+    /** @var array<int> */
     public array $informantKeys = [];
     public ?int $organizationKey = null;
     public ?int $reportKey = null;

@@ -22,7 +22,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class ImportBsuController extends AbstractController
 {
-    private const EXPEDITION_ID = 8;
+    private const int EXPEDITION_ID = 8;
 
     public function __construct(
         private readonly BsuParser $parser,
@@ -45,12 +45,12 @@ class ImportBsuController extends AbstractController
             return new Response('The expedition is not found', Response::HTTP_NOT_FOUND);
         }
 
-        $arrContextOptions = array(
-            "ssl" => array(
-                "verify_peer" => false,
-                "verify_peer_name" => false,
-            ),
-        );
+        $arrContextOptions = [
+            'ssl' => [
+                'verify_peer' => false,
+                'verify_peer_name' => false,
+            ],
+        ];
 
         $reports = $this->getAllImportedReports($expedition);
         $future = [];
@@ -58,13 +58,13 @@ class ImportBsuController extends AbstractController
         $tags = [];
 
         $files = [
-            "121891" => " Брэсцкая вобласць",
-            "122473" => " Мінская вобласць",
-            "122673" => " Віцебская вобласць",
-            "122675" => " Гродзенская вобласць",
-            "122677" => " Магілёўская вобласць",
-            "123575" => " Гомельская вобласць",
-            "124181" => " Запісы без указання вобласці"
+            '121891' => ' Брэсцкая вобласць',
+            '122473' => ' Мінская вобласць',
+            '122673' => ' Віцебская вобласць',
+            '122675' => ' Гродзенская вобласць',
+            '122677' => ' Магілёўская вобласць',
+            '123575' => ' Гомельская вобласць',
+            '124181' => ' Запісы без указання вобласці',
         ];
         foreach ($files as $id => $temp) {
             $filename = '../var/data/bsu/' . $id . '.html';
@@ -231,7 +231,7 @@ class ImportBsuController extends AbstractController
         $reports = [];
         foreach ($expedition->getReports() as $report) {
             $code = (int) $report->getTempValue('id');
-            if ($code === 0) {
+            if (0 === $code) {
                 $reports[$this->getReportIndex($report)] = $report;
             }
         }
@@ -269,7 +269,7 @@ class ImportBsuController extends AbstractController
             if (
                 $code > 100000
                 && !empty(isset($data['dc']['DCTERMS.spatial']) && $data['locationText'])
-                && $report->getGeoPoint() === null
+                && null === $report->getGeoPoint()
             ) {
                 $reports[$code] = $report;
             }
@@ -301,7 +301,7 @@ class ImportBsuController extends AbstractController
 
     private function getReportIndex(Report $report): string
     {
-        if ($report->getGeoPoint() !== null) {
+        if (null !== $report->getGeoPoint()) {
             return (string) $report->getGeoPoint()->getId();
         }
 
@@ -599,7 +599,7 @@ class ImportBsuController extends AbstractController
     public function save(): Response
     {
         set_time_limit(600);
-        ini_set("memory_limit", "28G");
+        ini_set('memory_limit', '28G');
 
         /** @var Expedition|null $expedition */
         $expedition = $this->expeditionRepository->find(self::EXPEDITION_ID);

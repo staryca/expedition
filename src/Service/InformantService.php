@@ -72,7 +72,7 @@ class InformantService
                     $informant->getFirstName() . ($informant->getYearBirth() ? ', ' . $informant->getYearBirth() . ' г.н.' : ''),
                     empty($informant->getBirthPlaceBe()) ? ' ' : $informant->getBirthPlaceBe(),
                     empty($informant->getCurrentPlaceBe()) ? ' ' : $informant->getCurrentPlaceBe(),
-                    $informant->getNotes()
+                    $informant->getNotes(),
                 ]);
             }
         }

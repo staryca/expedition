@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
-use App\Entity\Type\FileType;
 use App\Entity\Type\ReportBlockType;
 use App\Repository\ReportBlockRepository;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -102,6 +101,7 @@ class ReportBlock
         $this->files = new ArrayCollection();
         $this->subjects = new ArrayCollection();
         $this->informants = new ArrayCollection();
+        $this->fileMarkers = new ArrayCollection();
         $this->tasks = new ArrayCollection();
         $this->tags = new ArrayCollection();
     }
@@ -198,7 +198,7 @@ class ReportBlock
         $result = $this->getTypeName();
 
         $geoPoint = $this->getReport()?->getGeoPoint();
-        if ($this->type === ReportBlockType::TYPE_VILLAGE_TOUR && null !== $geoPoint) {
+        if (ReportBlockType::TYPE_VILLAGE_TOUR === $this->type && null !== $geoPoint) {
             [$result] = explode(' ', $result);
             $result .= ' ' . $geoPoint->getShortPrefixBe() . ' ' . $geoPoint->getName();
         }
@@ -328,14 +328,14 @@ class ReportBlock
     public function getInformantsWithoutMusicians(): Collection
     {
         return $this->informants->filter(function (Informant $informant) {
-            return $informant->isMusician() !== true;
+            return true !== $informant->isMusician();
         });
     }
 
     public function getMusicians(): Collection
     {
         return $this->informants->filter(function (Informant $informant) {
-            return $informant->isMusician() === true;
+            return true === $informant->isMusician();
         });
     }
 
@@ -393,7 +393,7 @@ class ReportBlock
     public function getFirstFileOfMarkers(): ?File
     {
         $fileMarker = $this->fileMarkers->first();
-        if (!($fileMarker instanceof FileMarker)) {
+        if (!$fileMarker instanceof FileMarker) {
             return null;
         }
 
@@ -415,7 +415,6 @@ class ReportBlock
 
         return $result;
     }
-
 
     /**
      * @return array<int, File>

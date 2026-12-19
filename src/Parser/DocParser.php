@@ -83,7 +83,7 @@ readonly class DocParser
                 if ((DocBlockType::BLOCK_CONTENT_DATA !== $currentType) && count($content) > 0) {
                     $episodes = $this->reportService->getEpisodes(
                         $content,
-                        $reports[$reportKey]->blocks[$blockKey]->type === ReportBlockType::TYPE_CONVERSATION
+                        ReportBlockType::TYPE_CONVERSATION === $reports[$reportKey]->blocks[$blockKey]->type
                             ? CategoryType::STORY
                             : CategoryType::OTHER
                     );
@@ -92,11 +92,11 @@ readonly class DocParser
                 }
 
                 if (DocBlockType::BLOCK_LOCATION_TITLE === $currentType) {
-                    $reportKey++;
+                    ++$reportKey;
                     $reports[$reportKey] = new ReportDataDto();
                     $reports[$reportKey]->dateAction = $expeditionDate;
                     $reports[$reportKey]->userRoles = $users;
-                    //$reports[$reportKey]->code = mb_substr($text, mb_strlen(DocBlockType::CONTAINS[$currentType]) + 1, 2);
+                    // $reports[$reportKey]->code = mb_substr($text, mb_strlen(DocBlockType::CONTAINS[$currentType]) + 1, 2);
                     $blockKey = -1;
                 }
 
@@ -110,7 +110,7 @@ readonly class DocParser
                 }
 
                 if (DocBlockType::BLOCK_NUMBER === $currentType) {
-                    $blockKey++;
+                    ++$blockKey;
                     $reports[$reportKey]->blocks[$blockKey] = new ReportBlockDataDto();
                     $reports[$reportKey]->blocks[$blockKey]->additional['code'] =
                         mb_substr($text, mb_strlen(DocBlockType::CONTAINS[$currentType]) + 1, 2);
@@ -140,7 +140,7 @@ readonly class DocParser
                                 $informant->geoPoint = $geoPoint;
                             } elseif (null !== $reports[$reportKey]->geoPoint) {
                                 // As location of report
-                                if (mb_stristr($location, $reports[$reportKey]->geoPoint->getName()) !== false) {
+                                if (false !== mb_stristr($location, $reports[$reportKey]->geoPoint->getName())) {
                                     $informant->geoPoint = $reports[$reportKey]->geoPoint;
                                 } else {
                                     // As location in the same district
@@ -162,7 +162,7 @@ readonly class DocParser
                     $reports[$reportKey]->blocks[$blockKey]->addInformants(...$informants);
                 }
 
-                if ((DocBlockType::BLOCK_CONTENT_DATA === $currentType)) {
+                if (DocBlockType::BLOCK_CONTENT_DATA === $currentType) {
                     $content[] = $text;
                 }
 

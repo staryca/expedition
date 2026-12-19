@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 
 class GetSubjectsTest extends TestCase
 {
-    private readonly SubjectService $subjectService;
+    private SubjectService $subjectService;
 
     public function setUp(): void
     {

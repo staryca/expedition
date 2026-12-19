@@ -10,7 +10,7 @@ class DateHelper
 {
     public static function getDate(string $date): ?Carbon
     {
-        if (strlen($date) === 4) {
+        if (4 === strlen($date)) {
             $year = (int) $date;
             if ($year < 1900 || $year > 2020) {
                 return null;
@@ -35,11 +35,11 @@ class DateHelper
         $year = null;
 
         $pos = mb_strpos($text, '19');
-        if ($pos !== false) {
+        if (false !== $pos) {
             $year = (int) mb_substr($text, $pos);
         } else {
             $pos = mb_strpos($text, '20');
-            if ($pos !== false) {
+            if (false !== $pos) {
                 $year = (int) mb_substr($text, $pos);
             }
         }

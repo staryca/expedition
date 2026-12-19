@@ -41,6 +41,7 @@ class GoogleUserProvider implements UserProviderInterface, OAuthAwareUserProvide
         $this->class = $class;
         $this->properties = array_merge($this->properties, $properties);
     }
+
     public function refreshUser(UserInterface $user): UserInterface
     {
         $accessor = PropertyAccess::createPropertyAccessor();

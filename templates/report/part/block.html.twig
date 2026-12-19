@@ -8,7 +8,6 @@
         <form id="blockEdit{{ blockIndex }}">
             <input type="hidden" name="report" value="/api/reports/{{ report.id }}">
             <input type="hidden" name="id" value="{{ block.id }}">
-            <input type="hidden" name="file" value="{% if block.getContentFile() %}{{ block.getContentFile().id }}{% endif %}">
             <input type="hidden" name="informants" value="">
 
             <div class="input-group mb-3">
@@ -125,12 +124,34 @@
     </div>
 </div>
 
+{% set markers = block.getFileMarkers() %}
+{% if markers is not empty %}
+<div class="card mb-3 d-none showThisAfterSaveBlock{{ blockIndex }}" id="block{{ blockIndex }}markers">
+    <div class="card-header">
+        Маркеры ў блоку {{ blockIndex }}
+    </div>
+
+    <div class="card-body" id="allBlock{{ blockIndex }}Markers">
+        {# list of markers #}
+
+        {% for marker in markers %}
+            <script type="application/javascript">
+                showMarkerBlock(true, '{{ blockIndex }}', 'Markers', '{{ marker.id }}',
+                    '{{ marker.getCategoryName() }}', '{{ marker.name }}', {{ marker.getTagNames()|json_encode|raw }},
+                    '{{ marker.notes }}'
+                )
+            </script>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
 <div class="card mb-3 d-none showThisAfterSaveBlock{{ blockIndex }}" id="block{{ blockIndex }}tags">
     <div class="card-header">
         Краткае апісаньне эпізодаў блока {{ blockIndex }}
     </div>
 
-    <div class="card-body" id="allBlock{{ blockIndex }}Markers">
+    <div class="card-body" id="allBlock{{ blockIndex }}Episodes">
         {# list of markers #}
         <hr>
         <p>
@@ -144,7 +165,7 @@
         {% if block.getContentFile() %}
             {% for marker in block.getContentFile().fileMarkers %}
                 <script type="application/javascript">
-                    showMarkerBlock(true, '{{ blockIndex }}', '{{ marker.id }}',
+                    showMarkerBlock(true, '{{ blockIndex }}', 'Episodes', '{{ marker.id }}',
                         '{{ marker.getCategoryName() }}', '{{ marker.name }}', {{ marker.getTagNames()|json_encode|raw }},
                         '{{ marker.notes }}'
                     )

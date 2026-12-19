@@ -14,20 +14,20 @@ class ReportBlockDataDto
 
     public ?string $description = null;
 
-    /** @var array<int, EpisodeDto> $episodes */
+    /** @var array<int, EpisodeDto> */
     private array $episodes = [];
 
-    /** @var array<int> $informantKeys */
+    /** @var array<int> */
     public array $informantKeys = [];
 
-    /** @var array<InformantDto> $informants */
+    /** @var array<InformantDto> */
     public array $informants = [];
 
     public ?OrganizationDto $organization = null;
 
     public ?int $organizationKey = null;
 
-    /** @var array<string> $tags */
+    /** @var array<string> */
     public array $tags = [];
 
     public array $files = [];
@@ -108,7 +108,7 @@ class ReportBlockDataDto
         $dto->code = $data[KoboReportColumns::CODE] ?? null;
 
         $type = ReportBlockType::getType($data[KoboReportColumns::TYPE]);
-        if ($type === ReportBlockType::TYPE_UNDEFINED) {
+        if (ReportBlockType::TYPE_UNDEFINED === $type) {
             $type = ReportBlockType::getType($data[KoboReportColumns::TYPE_OTHER]);
         }
         $dto->type = $type;
@@ -119,7 +119,7 @@ class ReportBlockDataDto
         foreach (explode(' ', $information) as $info) {
             $type = InformationType::getType($info);
             if (null !== $type) {
-                $dto->additional[$type] = "+";
+                $dto->additional[$type] = '+';
             }
         }
 

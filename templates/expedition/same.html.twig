@@ -67,10 +67,11 @@
                         <td>
                             {% set report = sameReportsDto.getReport() %}
                             {% if report.geoPoint %}
-                                <b>{{ report.geoPoint.getLongBeName() }}</b>
+                                <b>{{ report.geoPoint.getFullBeName() }}</b>
                             {% else %}
                                 <b>{{ report.geoNotes }}</b>
                             {% endif %}
+                            {{ report.getTextDateAction() }}
                             <a href="{{ path('report_show', {id: report.id}) }}" class=""><i class="bi bi-box-arrow-in-right"></i></a>
                         </td>
                     </tr>

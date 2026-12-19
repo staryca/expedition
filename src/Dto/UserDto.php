@@ -7,7 +7,7 @@ namespace App\Dto;
 class UserDto
 {
     public string $name = '';
-    /** @var array<string> $roles */
+    /** @var array<string> */
     public array $roles = [];
     public ?bool $found = null;
 

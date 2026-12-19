@@ -35,7 +35,7 @@ readonly class BsuParser
 
         // Title
         $tagText = $crawler->filter('title')->first()->text();
-        $dto->title = mb_strpos($tagText, 'Электронная библиотека БГУ:') !== false
+        $dto->title = false !== mb_strpos($tagText, 'Электронная библиотека БГУ:')
             ? mb_substr($tagText, 28)
             : $tagText;
 
@@ -45,7 +45,7 @@ readonly class BsuParser
                 $_content = str_replace('&quot;', '', $node->attr('content'));
                 $dto->dc[$node->attr('name')] = $_content;
             }
-            if ($node->attr('name') === 'DC.identifier') {
+            if ('DC.identifier' === $node->attr('name')) {
                 $dto->id = (int) substr($node->attr('content'), -6);
             }
         });
@@ -61,22 +61,22 @@ readonly class BsuParser
             $nodeValue = $node->filter('.metadataFieldValue')->first();
             $dto->values[$labelClass] = $nodeValue->text();
 
-            if ($labelClass === 'Appears in Collections:' || $labelClass === 'Располагается в коллекциях:') {
+            if ('Appears in Collections:' === $labelClass || 'Располагается в коллекциях:' === $labelClass) {
                 $a = $nodeValue->filter('a')->first();
 
                 $dto->locationId = (int) substr($a->attr('href'), -6);
                 $dto->locationText = html_entity_decode($a->text());
             }
 
-            if ($labelClass === 'dc_identifier_uri' && $dto->id < 1) {
+            if ('dc_identifier_uri' === $labelClass && $dto->id < 1) {
                 $a = $nodeValue->filter('a')->first();
 
                 $dto->id = (int) substr($a->attr('href'), -6);
             }
 
-            if ($labelClass === 'dc_contributor') {
+            if ('dc_contributor' === $labelClass) {
                 $nodeValue->filter('a')->each(function (Crawler $nodeA, $key) use ($dto) {
-                    $i = $nodeA->text() === 'невядомы' ? 500 : $key;
+                    $i = 'невядомы' === $nodeA->text() ? 500 : $key;
                     $dto->authors[$i] = html_entity_decode($nodeA->innerText());
                 });
             }
@@ -101,11 +101,11 @@ readonly class BsuParser
 
         // Find amount of children
         $pos = mb_strpos($content, ': 1 по 20 из ');
-        if ($pos !== false) {
+        if (false !== $pos) {
             $dto->total = (int) mb_substr($content, $pos + 13, 5);
         } else {
             $pos = mb_strpos($content, ': 1 по ');
-            if ($pos !== false) {
+            if (false !== $pos) {
                 $dto->total = (int) mb_substr($content, $pos + 7, 5);
             }
         }
@@ -117,13 +117,13 @@ readonly class BsuParser
             $type = '';
 
             $node->filter('td')->each(function (Crawler $nodeTd) use (&$filename, &$size, &$type) {
-                if ($nodeTd->attr('headers') === 't1') {
+                if ('t1' === $nodeTd->attr('headers')) {
                     $filename = urldecode($nodeTd->filter('a')->first()->attr('href'));
                 }
-                if ($nodeTd->attr('headers') === 't3') {
+                if ('t3' === $nodeTd->attr('headers')) {
                     $size = $nodeTd->text();
                 }
-                if ($nodeTd->attr('headers') === 't4') {
+                if ('t4' === $nodeTd->attr('headers')) {
                     $type = $nodeTd->text();
                 }
             });
@@ -213,6 +213,7 @@ readonly class BsuParser
         $geoPoint = $this->locationService->detectLocation($data['dc']['DCTERMS.spatial'], $data['locationText']);
         if ($geoPoint) {
             $report->setGeoPoint($geoPoint);
+
             return true;
         }
 
@@ -233,8 +234,8 @@ readonly class BsuParser
             $author = TextHelper::replaceLetters($author);
             if (
                 str_contains($author, 'рупа жанчын') /* група */
-                || $author === 'тое ж'
-                || $author === 'дзіцё'
+                || 'тое ж' === $author
+                || 'дзіцё' === $author
                 || str_contains($author, 'пявякоў') /* спявякоў */
             ) {
                 $author = 'невядомы';
@@ -248,7 +249,7 @@ readonly class BsuParser
             $person->isOrganization = str_contains($author, 'ансамбль') || str_contains($author, 'хор даярак')
                 || str_contains($author, 'калектыў') || str_contains($author, '"')
                 || str_contains($author, 'фальклорн') || str_contains($author, 'Ансабль');
-            $person->isUnknown = $author === 'невядомы';
+            $person->isUnknown = 'невядомы' === $author;
 
             $pos = mb_strpos($author, '(');
             $additional = $pos > 0
@@ -258,7 +259,7 @@ readonly class BsuParser
                 ? trim(mb_substr($author, 0, $pos))
                 : $author;
             $name = str_replace(',', '', $name);
-            if (mb_substr($name, -2, 1) === ' ' && mb_substr($name, -1, 1) !== ' ') {
+            if (' ' === mb_substr($name, -2, 1) && ' ' !== mb_substr($name, -1, 1)) {
                 $name .= '.';
             }
             $person->name = $name;
@@ -269,7 +270,7 @@ readonly class BsuParser
             if ($pos > 0 && $yearAction > 1900) {
                 $year = $yearAction - (int) $additional;
             }
-            if ($pos === false && ($posY = mb_strpos($additional, '1')) !== false) {
+            if (false === $pos && ($posY = mb_strpos($additional, '1')) !== false) {
                 $year = (int) mb_substr($additional, $posY, 4);
             }
             $person->birth = $year;
@@ -288,7 +289,8 @@ readonly class BsuParser
     {
         $data = $report->getTemp();
         $authors = $data['authors'];
-        return $this->getPersonsByAuthors($authors, ((int) $report->getDateAction()?->format('Y')));
+
+        return $this->getPersonsByAuthors($authors, (int) $report->getDateAction()?->format('Y'));
     }
 
     /**
@@ -420,7 +422,7 @@ readonly class BsuParser
      */
     public function getInformants(array &$personsBsu, array &$informants): void
     {
-        /** @var array<InformantDto> $informants */
+        /* @var array<InformantDto> $informants */
         foreach ($personsBsu as $key => $personBsu) {
             $informant = $this->personService->parseInformant($personBsu);
 
@@ -461,12 +463,12 @@ readonly class BsuParser
                     $inOrganization[] = $informantKey;
                 }
             }
-            if (count($inOrganization) === 0) {
+            if (0 === count($inOrganization)) {
                 continue;
             }
 
             if (
-                count($inOrganization) === 1
+                1 === count($inOrganization)
                 && !$this->personService->isSameNames(
                     (string) $organization->informantText,
                     $informants[$inOrganization[0]]->name
@@ -490,7 +492,7 @@ readonly class BsuParser
     public function mergeSameInformants(array &$informants): array
     {
         $result = [];
-        for ($i = 0; $i < 2; $i++) { // merge 2 times
+        for ($i = 0; $i < 2; ++$i) { // merge 2 times
             $informants = array_values($informants);
             $key = 0;
             $count = count($informants);
@@ -510,10 +512,10 @@ readonly class BsuParser
 
                     $mergedInformant['name'] = $informants[$key]->name;
                     $result[] = $mergedInformant;
-                    $key++;
+                    ++$key;
                 }
 
-                $key++;
+                ++$key;
             }
         }
 
@@ -572,16 +574,16 @@ readonly class BsuParser
                     $name = $this->personService->getFullName($name, $informants[$keyGroup]->name);
                     $isAllEmptyBirth = $isAllEmptyBirth && null === $informants[$keyGroup]->birth;
                     $countLocations += count($informants[$keyGroup]->locations);
-                    $keyGroup++;
+                    ++$keyGroup;
                 } else {
                     $isSame = false;
                 }
             }
-            $keyGroup--;
+            --$keyGroup;
 
             // Many informants without birthday => student
             if ($isAllEmptyBirth && $countLocations >= 3) {
-                for ($i = $key + 1; $i <= $keyGroup; $i++) {
+                for ($i = $key + 1; $i <= $keyGroup; ++$i) {
                     $informants[$key]->addLocations($informants[$i]->locations);
                     unset($informants[$i]);
                 }
@@ -593,7 +595,7 @@ readonly class BsuParser
             if (!$isAllEmptyBirth && $countLocations >= 3) {
                 $isEqualBirth = true;
                 $birth = $informants[$key]->birth;
-                for ($i = $key + 1; $i <= $keyGroup; $i++) {
+                for ($i = $key + 1; $i <= $keyGroup; ++$i) {
                     if ($birth !== $informants[$i]->birth) {
                         $isEqualBirth = false;
                     }
@@ -601,7 +603,7 @@ readonly class BsuParser
 
                 if ($isEqualBirth) {
                     $informants[$key]->name = $name;
-                    for ($i = $key + 1; $i <= $keyGroup; $i++) {
+                    for ($i = $key + 1; $i <= $keyGroup; ++$i) {
                         $informants[$key]->addLocations($informants[$i]->locations);
                         $informants[$key]->addCodeReports($informants[$i]->codeReports);
                         unset($informants[$i]);

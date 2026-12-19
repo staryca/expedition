@@ -37,11 +37,11 @@ class ImportVopisDetailedController extends AbstractController
         foreach ($subjects as $subject) {
             foreach ($subject->files as $file) {
                 foreach ($file->markers as $marker) {
-                    if ($marker->category === null) {
+                    if (null === $marker->category) {
                         $data['errors_type'][] = $marker;
                     }
                     if (
-                        (in_array($marker->category, CategoryType::TYPES_WITH_DANCES))
+                        in_array($marker->category, CategoryType::TYPES_WITH_DANCES)
                         && empty($marker->dance)
                     ) {
                         $data['empty_dance'][] = $marker;
@@ -53,8 +53,8 @@ class ImportVopisDetailedController extends AbstractController
                         $data['errors_date'][] = $marker;
                     }
                     if (
-                        ($marker->timeFrom !== null && !str_contains($marker->timeFrom, ':'))
-                        || ($marker->timeTo !== null && !str_contains($marker->timeTo, ':'))
+                        (null !== $marker->timeFrom && !str_contains($marker->timeFrom, ':'))
+                        || (null !== $marker->timeTo && !str_contains($marker->timeTo, ':'))
                     ) {
                         $data['errors_time'][] = $marker;
                     }
@@ -71,7 +71,7 @@ class ImportVopisDetailedController extends AbstractController
 
         $data['errors_gender'] = [];
         foreach ($informants as $informant) {
-            if ($informant->gender === GenderType::UNKNOWN) {
+            if (GenderType::UNKNOWN === $informant->gender) {
                 $data['errors_gender'][] = $informant;
             }
         }

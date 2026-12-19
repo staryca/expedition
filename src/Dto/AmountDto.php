@@ -33,7 +33,7 @@ class AmountDto
 
     public function increaseAmount(): void
     {
-        $this->amount++;
+        ++$this->amount;
     }
 
     public function getAmount(): int

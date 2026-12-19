@@ -6,15 +6,15 @@ namespace App\Dto;
 
 class FoldersDto
 {
-    public const FOLDER_OK = 1;
-    public const FOLDER_NEW = 2;
-    public const FOLDER_ABSENT = 3;
+    public const int FOLDER_OK = 1;
+    public const int FOLDER_NEW = 2;
+    public const int FOLDER_ABSENT = 3;
 
-    /** @var array<int, string> $foldersOk */
+    /** @var array<int, string> */
     public array $foldersOk = [];
-    /** @var array<string> $foldersNew */
+    /** @var array<string> */
     public array $foldersNew = [];
-    /** @var array<int, string> $foldersAbsent */
+    /** @var array<int, string> */
     public array $foldersAbsent = [];
 
     /**
@@ -31,7 +31,7 @@ class FoldersDto
             $folderIndo->name = $folder;
 
             $id = array_search($folder, $this->foldersOk, true);
-            if ($id !== false) {
+            if (false !== $id) {
                 $folderIndo->reportId = $id;
                 $folderIndo->type = self::FOLDER_OK;
             } elseif (false !== ($id = array_search($folder, $this->foldersAbsent, true))) {

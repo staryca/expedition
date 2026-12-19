@@ -33,6 +33,7 @@
                 const form = document.getElementById('formAddEpisode')
                 form.blockIndex.value = obj.index
                 form.id.value = obj.id
+                form.file.value = obj.file
                 form.category.value = obj.category
                 form.name.value = obj.name === undefined ? '' : obj.name
                 form.notes.value = obj.notes === undefined ? '' : obj.notes
@@ -64,7 +65,7 @@
         })
     }
 
-    function showMarkerBlock(isShow, blockIndex, id, category, name, tags, notes) {
+    function showMarkerBlock(isShow, blockIndex, subBlockName, id, category, name, tags, notes) {
         let html = document.getElementById('createNewMarkerTemplate').innerHTML
         html = html.replaceAll('BLOCK_INDEX', blockIndex)
         html = html.replaceAll('MARKER_ID', '' + id)
@@ -83,7 +84,7 @@
         html = html.replaceAll('MARKER_TAGS', htmlTags)
 
         if (isShow) {
-            let element = document.getElementById('allBlock' + blockIndex + 'Markers')
+            let element = document.getElementById('allBlock' + blockIndex + subBlockName)
             element.insertAdjacentHTML('afterbegin', html)
         } else {
             const oldElement = document.getElementById('editBlock_' + blockIndex + '_Marker_' + id)
@@ -116,7 +117,6 @@
                     const index = formDataObj.blockIndex
                     delete formDataObj.blockIndex
                     formDataObj.category = parseInt(formDataObj.category)
-                    formDataObj.file = '/api/files/' + document.forms["blockEdit" + index].file.value
 
                     const choiceIndex = form.querySelector('select[name="tags"]').getAttribute('data-choice-index')
                     formDataObj.tags = choiceObjects[choiceIndex].getValue(true)
@@ -136,7 +136,7 @@
                             tagsSelected[i] = tagsCollection[i].label
                         }
 
-                        showMarkerBlock(obj.isNew, obj.index, obj.id, categoryText, obj.name, tagsSelected, obj.notes)
+                        showMarkerBlock(obj.isNew, obj.index, 'Episodes', obj.id, categoryText, obj.name, tagsSelected, obj.notes)
                         showMessage(obj.status, 'Даныя захаваліся паспяхова!', 'Эпізод блока ' + obj.index, '#' + obj.id)
 
                         const modalElement = document.getElementById('addEpisodeModal')

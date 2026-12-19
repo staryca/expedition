@@ -30,9 +30,9 @@ class SubjectService
         $exploded = $this->explode($filenames, $withGroupingByFilename);
         $keyPrev = null;
         foreach ($exploded as $keyFile => $nameParts) {
-            if ($withGroupingByFilename && $keyPrev !== null) {
+            if ($withGroupingByFilename && null !== $keyPrev) {
                 $nameBase = $nameParts->getSameName($exploded[$keyPrev]);
-                if ($nameBase !== null) {
+                if (null !== $nameBase) {
                     $subjects[$keySubject]->name = $nameBase;
                     $subjects[$keySubject]->files[$keyFile] = $files[$keyFile];
                     $keyPrev = $keyFile;
@@ -40,10 +40,10 @@ class SubjectService
                     continue;
                 }
             }
-            $keySubject++;
+            ++$keySubject;
             $subjects[$keySubject] = new SubjectDto();
 
-            $subjects[$keySubject]->name = trim(mb_substr($files[$keyFile]->getNameWithoutType(), 0, 290), " +-.,;:");
+            $subjects[$keySubject]->name = trim(mb_substr($files[$keyFile]->getNameWithoutType(), 0, 290), ' +-.,;:');
             $subjects[$keySubject]->files[$keyFile] = $files[$keyFile];
             $subjects[$keySubject]->type = SubjectType::getTypeByFileType($files[$keyFile]->type);
 
@@ -64,7 +64,7 @@ class SubjectService
                         break;
                     }
                 }
-                if ($otherSubject !== null) {
+                if (null !== $otherSubject) {
                     $subject->name = mb_substr($subject->name, 0, mb_strlen($otherSubject->name));
                 }
             } else {
@@ -115,14 +115,14 @@ class SubjectService
                 foreach ($filenames as $filename) {
                     $letterKey = mb_substr($filename, $index, 1);
                     $isNumber = $isNumber && is_numeric($letterKey);
-                    if ($letter === null) {
+                    if (null === $letter) {
                         $letter = $letterKey;
                     } elseif ($letter !== $letterKey) {
                         $isRepeat = false;
                     }
                 }
                 if ($isRepeat) {
-                    $index++;
+                    ++$index;
                 }
             }
 

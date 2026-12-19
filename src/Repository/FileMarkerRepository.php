@@ -55,7 +55,6 @@ class FileMarkerRepository extends ServiceEntityRepository
         return $result;
     }
 
-
     public function getStatisticsByDance(?Expedition $expedition = null): array
     {
         $qb = $this->createQueryBuilder('fm')
@@ -201,7 +200,7 @@ class FileMarkerRepository extends ServiceEntityRepository
             $qb->andWhere("JSON_GET_FIELD_AS_INTEGER(fm.additional, '" . $field . "') " . $sign);
         }
 
-        $qb->andWhere("fm.publish IS NULL");
+        $qb->andWhere('fm.publish IS NULL');
 
         return $qb
             ->getQuery()
@@ -412,6 +411,33 @@ class FileMarkerRepository extends ServiceEntityRepository
         }
 
         return $qb
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * @return array<FileMarker>
+     */
+    public function getAllPublishedVideos(): array
+    {
+        return $this->createQueryBuilder('fm')
+            ->addSelect('f')
+            ->addSelect('rb')
+            ->addSelect('rb2')
+            ->addSelect('r')
+            ->addSelect('r2')
+            ->addSelect('gp')
+            ->addSelect('gp2')
+            ->leftJoin('fm.reportBlock', 'rb')
+            ->leftJoin('fm.file', 'f')
+            ->leftJoin('f.reportBlock', 'rb2')
+            ->leftJoin('rb.report', 'r')
+            ->leftJoin('rb2.report', 'r2')
+            ->leftJoin('r.geoPoint', 'gp')
+            ->leftJoin('r2.geoPoint', 'gp2')
+            ->where("JSON_GET_FIELD_AS_TEXT(fm.additional, '" . FileMarkerAdditional::YOUTUBE . "') IS NOT NULL")
+            ->andWhere('fm.publish <= :now')
+            ->setParameter('now', Carbon::now())
             ->getQuery()
             ->getResult();
     }

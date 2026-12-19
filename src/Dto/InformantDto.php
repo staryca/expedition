@@ -60,7 +60,7 @@ class InformantDto extends StudentDto
         if (!empty($informantDto->notes) && !str_contains($this->notes, $informantDto->notes)) {
             $this->addNotes($informantDto->notes);
         }
-        if (GenderType::UNKNOWN !== $informantDto->gender && $this->gender === GenderType::UNKNOWN) {
+        if (GenderType::UNKNOWN !== $informantDto->gender && GenderType::UNKNOWN === $this->gender) {
             $this->gender = $informantDto->gender;
         }
         if (!empty($informantDto->confession) && empty($this->confession)) {
@@ -93,7 +93,7 @@ class InformantDto extends StudentDto
         $dto = new self();
         $dto->birth = $data[KoboInformantColumns::BIRTH_YEAR] ? (int) $data[KoboInformantColumns::BIRTH_YEAR] : null;
         $dto->notes = $data[KoboInformantColumns::COMMENTS] ?? null;
-        if ($data[KoboInformantColumns::BIRTH_PLACE] === 'няма ў спісе, дадаць населены пункт') {
+        if ('няма ў спісе, дадаць населены пункт' === $data[KoboInformantColumns::BIRTH_PLACE]) {
             $dto->addLocation($data[KoboInformantColumns::BIRTH_PLACE_ADDITIONAL]);
         } else {
             $dto->addLocation($data[KoboInformantColumns::BIRTH_PLACE]);
@@ -102,7 +102,7 @@ class InformantDto extends StudentDto
         $dto->name = $data[KoboInformantColumns::NAME] ?? null;
         $gender = $data[KoboInformantColumns::SEX] ?? null;
         $dto->gender = GenderType::getType($gender);
-        if ($data[KoboInformantColumns::CONFESSION] === 'іншае') {
+        if ('іншае' === $data[KoboInformantColumns::CONFESSION]) {
             $confession = $data[KoboInformantColumns::CONFESSION_OTHER] ?? null;
             if (mb_strlen($confession) > 50) {
                 $parts = explode(',', $confession);
@@ -114,7 +114,7 @@ class InformantDto extends StudentDto
                 }
             }
             $dto->confession = $confession;
-        } elseif ($data[KoboInformantColumns::CONFESSION] !== 'не ўказана') {
+        } elseif ('не ўказана' !== $data[KoboInformantColumns::CONFESSION]) {
             $dto->confession = $data[KoboInformantColumns::CONFESSION] ?? null;
         }
         $dto->dateAdded = $data[KoboInformantColumns::DATE_ADDED]

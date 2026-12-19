@@ -14,8 +14,8 @@ use PHPUnit\Framework\TestCase;
 
 class RolesTest extends TestCase
 {
-    private readonly UserService $userService;
-    private readonly UserRepository $userRepository;
+    private UserService $userService;
+    private UserRepository $userRepository;
 
     public function setUp(): void
     {

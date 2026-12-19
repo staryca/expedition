@@ -42,7 +42,7 @@ class FilesServer
                     break;
                 }
             }
-            if ($key === false) {
+            if (false === $key) {
                 $name =
                     mb_strlen($code) < 8
                         ?

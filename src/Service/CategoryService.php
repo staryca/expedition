@@ -23,13 +23,13 @@ readonly class CategoryService
         $category = !empty($text) ? CategoryType::detectCategory($text, $notes) : null;
         if (!$category) {
             $category = CategoryType::detectCategory($textNotes, $notes);
-            if (empty($text) && $category === CategoryType::SONGS) {
+            if (empty($text) && CategoryType::SONGS === $category) {
                 $category = null;
             }
         }
 
-        $isDance = $category === CategoryType::QUADRILLE || $this->danceService->isDance($text);
-        if ($category === null) {
+        $isDance = CategoryType::QUADRILLE === $category || $this->danceService->isDance($text);
+        if (null === $category) {
             $isMusician = Musician::isMusician($notes);
             if ($isDance && ($isMusician || empty($notes))) {
                 $category = CategoryType::MELODY;

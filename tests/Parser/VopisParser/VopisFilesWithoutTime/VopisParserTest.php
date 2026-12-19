@@ -17,8 +17,8 @@ use PHPUnit\Framework\TestCase;
 
 class VopisParserTest extends TestCase
 {
-    private readonly VopisParser $vopisParser;
-    private readonly FileManager $fileManager;
+    private VopisParser $vopisParser;
+    private FileManager $fileManager;
 
     public function setUp(): void
     {

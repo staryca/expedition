@@ -23,7 +23,7 @@ readonly class GeoPointHandler
             0 => [
                 'id' => 'Updated',
                 'name' => 0,
-            ]
+            ],
         ];
         $updated = 0;
         foreach ($points as $point) {
@@ -37,16 +37,16 @@ readonly class GeoPointHandler
                     if (!isset($amounts['regions'][$region])) {
                         $amounts['regions'][$region] = 1;
                     } else {
-                        $amounts['regions'][$region]++;
+                        ++$amounts['regions'][$region];
                     }
                 }
 
                 $district = $neighbor->getDistrict();
-                if (!empty($district) && $district !== '-') {
+                if (!empty($district) && '-' !== $district) {
                     if (!isset($amounts['districts'][$district])) {
                         $amounts['districts'][$district] = 1;
                     } else {
-                        $amounts['districts'][$district]++;
+                        ++$amounts['districts'][$district];
                     }
                 }
 
@@ -55,22 +55,22 @@ readonly class GeoPointHandler
                     if (!isset($amounts['prefixes'][$prefix])) {
                         $amounts['prefixes'][$prefix] = 1;
                     } else {
-                        $amounts['prefixes'][$prefix]++;
+                        ++$amounts['prefixes'][$prefix];
                     }
                 }
 
-                $count++;
+                ++$count;
             }
 
             $error = '';
 
             arsort($amounts['regions']);
-            $newRegion = count($amounts['regions']) === 1 ? key($amounts['regions']) : '';
+            $newRegion = 1 === count($amounts['regions']) ? key($amounts['regions']) : '';
             if (count($amounts['regions']) >= 2) {
                 $newRegion = key($amounts['regions']);
                 $amount = next($amounts['regions']);
                 $value = next($amounts['regions']);
-                while ($value !== false) {
+                while (false !== $value) {
                     $amount += $value;
                     $value = next($amounts['regions']);
                 }
@@ -95,12 +95,12 @@ readonly class GeoPointHandler
             }
 
             arsort($amounts['districts']);
-            $newDistrict = count($amounts['districts']) === 1 ? key($amounts['districts']) : '';
+            $newDistrict = 1 === count($amounts['districts']) ? key($amounts['districts']) : '';
             if (count($amounts['districts']) >= 2) {
                 $newDistrict = key($amounts['districts']);
                 $amount = next($amounts['districts']);
                 $value = next($amounts['districts']);
-                while ($value !== false) {
+                while (false !== $value) {
                     $amount += $value;
                     $value = next($amounts['districts']);
                 }
@@ -130,7 +130,7 @@ readonly class GeoPointHandler
             if (empty($newRegion) && empty($newDistrict)) {
                 $point->setDistrict('-'); // for skip
             } else {
-                $updated++;
+                ++$updated;
             }
 
             $link = 'https://www.openstreetmap.org/node/' . $point->getId();

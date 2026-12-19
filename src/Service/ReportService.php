@@ -39,19 +39,17 @@ class ReportService
                         $category = $categoryThis;
                         if ($category !== CategoryType::getIdForOther($categoryContent, $contentThis)) {
                             continue;
-                        } else {
-                            $otherCategory = true;
-                            $episodes[$index] = new EpisodeDto($category, $content);
-                            continue;
                         }
-                    } else {
-                        if ($categoryThis === CategoryType::getIdForOther($categoryContent, $contentThis)) {
-                            $contentThis = $content;
-                            $otherCategory = true;
-                        }
-                        $episodes[$index] = new EpisodeDto($categoryThis, $contentThis);
+                        $otherCategory = true;
+                        $episodes[$index] = new EpisodeDto($category, $content);
                         continue;
                     }
+                    if ($categoryThis === CategoryType::getIdForOther($categoryContent, $contentThis)) {
+                        $contentThis = $content;
+                        $otherCategory = true;
+                    }
+                    $episodes[$index] = new EpisodeDto($categoryThis, $contentThis);
+                    continue;
                 }
             }
 

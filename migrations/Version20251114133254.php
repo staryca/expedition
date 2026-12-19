@@ -36,7 +36,7 @@ final class Version20251114133254 extends AbstractMigration
         $this->setParentListFromTree($tree, null, $items);
 
         foreach ($items as $item) {
-            $this->addSql('INSERT INTO ritual (id, name, parent_id) VALUES (' . $item->getId() . ', \'' . $item->getName() . '\', ' . ($item->getParentId() ?: 'NULL') . ')');
+            $this->addSql('INSERT INTO ritual (id, name, parent_id) VALUES ('.$item->getId().', \''.$item->getName().'\', '.($item->getParentId() ?: 'NULL').')');
         }
 
         $this->addSql('ALTER TABLE file_marker ADD ritual_id INT DEFAULT NULL');

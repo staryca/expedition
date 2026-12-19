@@ -30,15 +30,15 @@ class LocationService
     private static function addComma(string $text, string $block): string
     {
         $pos = mb_strpos($text, $block);
-        if ($pos !== false) {
+        if (false !== $pos) {
             $pos2 = mb_strrpos(mb_substr($text, 0, $pos - 1), ' ');
-            if ($pos2 !== false) {
+            if (false !== $pos2) {
                 $text = mb_substr($text, 0, $pos2) . ',' . mb_substr($text, $pos2);
             }
         }
 
         $pos = mb_strpos($text, $block);
-        if ($pos !== false) {
+        if (false !== $pos) {
             $ending = mb_substr($text, $pos - 4, 3);
             if ('ага' === $ending) {
                 $text = mb_substr($text, 0, $pos - 4) . 'і ' . mb_substr($text, $pos);
@@ -99,14 +99,14 @@ class LocationService
         $hasLocation = false;
         if (count($places) > 1) {
             foreach ($places as $key => $place) {
-                if (!self::isLocation($place) || ($hasLocation && mb_substr($place, -3) === 'цкі')) {
+                if (!self::isLocation($place) || ($hasLocation && 'цкі' === mb_substr($place, -3))) {
                     unset($places[$key]); // skip notes after locations
                 } else {
                     $hasLocation = true;
                 }
             }
         }
-        if (count($places) !== 1) {
+        if (1 !== count($places)) {
             $dto = new GeoPointSearchDto();
             $dto->limit = 0;
 
@@ -116,9 +116,9 @@ class LocationService
 
         if (null === $district) {
             $pos = mb_strpos($place, self::DISTRICT);
-            if ($pos !== false) {
+            if (false !== $pos) {
                 $posDistrict = mb_strrpos(trim(mb_substr($place, 0, $pos)), ' ');
-                if ($posDistrict !== false) {
+                if (false !== $posDistrict) {
                     $district = mb_substr($place, $posDistrict + 1, $pos + 4);
                     $place = mb_substr($place, 0, $posDistrict);
                 }
@@ -130,9 +130,9 @@ class LocationService
 
         if (null === $subDistrict) {
             $pos = mb_strpos($place, self::SUBDISTRICT_SHORT);
-            if ($pos !== false) {
+            if (false !== $pos) {
                 $posSubDistrict = mb_strrpos(trim(mb_substr($place, 0, $pos)), ' ');
-                if ($posSubDistrict !== false) {
+                if (false !== $posSubDistrict) {
                     $subDistrict = trim(mb_substr($place, $posSubDistrict + 1, $pos + 3));
                     $place = mb_substr($place, 0, $posSubDistrict);
                 }
@@ -152,7 +152,7 @@ class LocationService
         string $place,
         ?string $district = null,
         ?string $subDistrict = null,
-        ?string $region = null
+        ?string $region = null,
     ): GeoPointSearchDto {
         $dto = new GeoPointSearchDto();
         $place = TextHelper::replaceLetters($place);
@@ -182,8 +182,8 @@ class LocationService
         }
 
         $place = str_replace(
-            array('и', 'Дя', 'тё', 'Бальшая ', ' е', '  ', "'", '`', 'ёв'),
-            array('і', 'Дзя', 'цё', 'Вялікая ', ' Е', ' ', '’', '', 'оў'),
+            ['и', 'Дя', 'тё', 'Бальшая ', ' е', '  ', "'", '`', 'ёв'],
+            ['і', 'Дзя', 'цё', 'Вялікая ', ' Е', ' ', '’', '', 'оў'],
             $place
         );
         [$place, $place2] = TextHelper::getNames($place);
@@ -210,13 +210,13 @@ class LocationService
             $village = '';
         }
 
-        if ($prefix === GeoPointType::BE_VILLAGE_SHORT) {
+        if (GeoPointType::BE_VILLAGE_SHORT === $prefix) {
             $dto->prefixes = GeoPointType::BE_VILLAGE_LONGS;
-        } elseif ($prefix === GeoPointType::BE_SETTLEMENT_SHORT) {
+        } elseif (GeoPointType::BE_SETTLEMENT_SHORT === $prefix) {
             $dto->prefixes = GeoPointType::BE_SETTLEMENT_LONGS;
         } elseif (isset(GeoPointType::BE_SHORT_LONG[$prefix])) {
             $dto->prefixes[] = GeoPointType::BE_SHORT_LONG[$prefix];
-            if ($prefix === GeoPointType::BE_URBAN_SETTLEMENT_SHORT) {
+            if (GeoPointType::BE_URBAN_SETTLEMENT_SHORT === $prefix) {
                 $district = null; // For 'гарадскі пасёлак' district can be wrong
             }
         } else {
@@ -234,7 +234,7 @@ class LocationService
 
         if (!empty($village)) {
             $village = TextHelper::lettersToUpper($village);
-            if (mb_substr($village, -2) === 'чі') {
+            if ('чі' === mb_substr($village, -2)) {
                 $village = mb_substr($village, 0, -2) . 'чы';
             }
             if (mb_strpos($village, 'ті') > 0) {
@@ -242,12 +242,12 @@ class LocationService
             }
             $dto->names[] = $village;
             $pos = mb_strpos($village, 'е');
-            while ($pos !== false && mb_substr($village, $pos + 1, 1) !== ' ' && $pos <= mb_strlen($village)) {
+            while (false !== $pos && ' ' !== mb_substr($village, $pos + 1, 1) && $pos <= mb_strlen($village)) {
                 $dto->names[] = mb_substr($village, 0, $pos) . 'ё' . mb_substr($village, $pos + 1);
                 $pos = mb_stripos($village, 'е', $pos + 1);
             }
 
-            if (mb_substr($village, -1) === 'я') {
+            if ('я' === mb_substr($village, -1)) {
                 $dto->names[] = mb_substr($village, 0, -1) . 'е';
             }
             if (mb_strpos($village, 'ей') > 0) {
@@ -259,31 +259,31 @@ class LocationService
             if (mb_strpos($village, 'Чырвона') > 0) {
                 $dto->names[] = str_replace('Чырвона', 'Красна', $village);
             }
-            if (mb_substr($village, -2) === 'ае') {
+            if ('ае' === mb_substr($village, -2)) {
                 $dto->names[] = mb_substr($village, 0, -2) . 'ая';
             }
-            if (mb_substr($village, -2) === 'цы') {
+            if ('цы' === mb_substr($village, -2)) {
                 $dto->names[] = mb_substr($village, 0, -2) . 'ца';
             }
-            if (mb_substr($village, -2) === 'ці') {
+            if ('ці' === mb_substr($village, -2)) {
                 $dto->names[] = mb_substr($village, 0, -2) . 'цы';
             }
-            if (mb_substr($village, -2) === 'жа') {
+            if ('жа' === mb_substr($village, -2)) {
                 $dto->names[] = mb_substr($village, 0, -2) . 'жы';
             }
-            if (mb_substr($village, -2) === 'ла') {
+            if ('ла' === mb_substr($village, -2)) {
                 $dto->names[] = mb_substr($village, 0, -2) . 'лы';
             }
-            if (mb_substr($village, -2) === 'чы') {
+            if ('чы' === mb_substr($village, -2)) {
                 $dto->names[] = mb_substr($village, 0, -2) . 'ча';
             }
-            if (mb_substr($village, -2) === 'ча' && mb_substr($village, -3, 1) !== 'ч') {
+            if ('ча' === mb_substr($village, -2) && 'ч' !== mb_substr($village, -3, 1)) {
                 $dto->names[] = mb_substr($village, 0, -2) . 'чча';
             }
-            if (mb_substr($village, -2) === 'вы') {
+            if ('вы' === mb_substr($village, -2)) {
                 $dto->names[] = mb_substr($village, 0, -2) . 'ва';
             }
-            if (mb_substr($village, -2) === 'нь' || mb_substr($village, -2) === 'на') {
+            if ('нь' === mb_substr($village, -2) || 'на' === mb_substr($village, -2)) {
                 $dto->names[] = mb_substr($village, 0, -1);
             }
             if (($pos = mb_strpos($village, 'о')) > 0) {
@@ -323,7 +323,7 @@ class LocationService
             if (($pos = mb_strpos($village, 'і')) > 0 && $pos < mb_strlen($village) - 1) {
                 $dto->names[] = mb_substr($village, 0, $pos) . 'я' . mb_substr($village, $pos + 1);
             }
-            if (mb_substr($village, -2) === 'кі') {
+            if ('кі' === mb_substr($village, -2)) {
                 $dto->names[] = mb_substr($village, 0, -2) . 'ка';
             }
             if (($pos = mb_strpos($village, 'сь')) > 0) {
@@ -332,12 +332,12 @@ class LocationService
             if (mb_strpos($village, '.') > 0) {
                 $dto->names[] = str_replace('.', '’', $village);
             }
-            if ($shortPart === 'Ст') {
+            if ('Ст' === $shortPart) {
                 $dto->names[] = 'Старое ' . $village;
                 $dto->names[] = 'Стары ' . $village;
                 $dto->names[] = 'Старая ' . $village;
             }
-            if ($shortPart === 'В' || $shortPart === 'Б') {
+            if ('В' === $shortPart || 'Б' === $shortPart) {
                 $dto->names[] = 'Вялікае ' . $village;
                 $dto->names[] = 'Вялікі ' . $village;
                 $dto->names[] = 'Вялікая ' . $village;
@@ -347,7 +347,7 @@ class LocationService
             }
         }
 
-        if ($place2 !== '') {
+        if ('' !== $place2) {
             $dto->names[] = $place2;
         }
 
@@ -359,7 +359,7 @@ class LocationService
         $prefix = '';
 
         $pos = mb_strpos($place, '.');
-        if ($pos !== false) {
+        if (false !== $pos) {
             $prefix = mb_substr($place, 0, $pos);
             $village = trim(mb_substr($place, $pos + 1));
         } else {
@@ -382,7 +382,7 @@ class LocationService
         $parts = [$text];
         $location = self::getLocationFromNotes($parts);
 
-        return $location !== null;
+        return null !== $location;
     }
 
     public static function getLocationFromNotes(array &$notes): ?string
@@ -456,8 +456,8 @@ class LocationService
                 $location = $this->detectLocation($place, $district, $subDistrict);
             }
 
-            if ($location !== null) {
-                 return $location;
+            if (null !== $location) {
+                return $location;
             }
 
             $locationText = $place . ($district === '' ? '' : ', ') . $district;
@@ -470,7 +470,7 @@ class LocationService
         string $place,
         ?string $district = null,
         ?string $subDistrict = null,
-        ?string $region = null
+        ?string $region = null,
     ): ?GeoPoint {
         $dto = $this->getSearchDto($place, $district, $subDistrict, $region);
 
@@ -481,7 +481,7 @@ class LocationService
     {
         $dto = $this->getSearchDtoByFullPlace($place);
 
-        if ($additionalDistrict !== null && $dto->district === null) {
+        if (null !== $additionalDistrict && null === $dto->district) {
             $dto->district = $additionalDistrict;
         }
 
@@ -494,11 +494,10 @@ class LocationService
         $points = $this->geoPointRepository->findByNameAndDistrict($dto);
 
         // todo: Log for count more 1
-        if (count($points) === 1) {
+        if (1 === count($points)) {
             return $points[0];
-        } else {
-            // throw new \Exception(var_export($points, true));
         }
+        // throw new \Exception(var_export($points, true));
 
         return null;
     }
@@ -534,10 +533,10 @@ class LocationService
             }
 
             while ($index >= $scope && isset($variants[$index])) {
-                if ($index === 2000) {
+                if (2000 === $index) {
                     $scope = 2000;
                 }
-                $index--;
+                --$index;
             }
             $variants[$index] = $point;
 

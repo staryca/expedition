@@ -15,6 +15,7 @@ class InformantInBlocks extends AbstractExtension
         private readonly ReportBlockRepository $reportBlockRepository,
     ) {
     }
+
     public function getFilters(): array
     {
         return [

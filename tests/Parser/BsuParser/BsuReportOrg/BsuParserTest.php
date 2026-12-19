@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 
 class BsuParserTest extends TestCase
 {
-    private readonly BsuParser $bsuParser;
+    private BsuParser $bsuParser;
 
     public function setUp(): void
     {

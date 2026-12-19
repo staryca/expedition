@@ -6,7 +6,7 @@ namespace App\Tests\Handler\VideoKozHandler\InformantsTest;
 
 use App\Handler\VideoKozHandler;
 use App\Manager\ReportManager;
-use App\Parser\VideoKozParser;
+use App\Parser\VideoParser;
 use App\Repository\DanceRepository;
 use App\Repository\ExpeditionRepository;
 use App\Repository\FileMarkerRepository;
@@ -23,7 +23,7 @@ use PHPUnit\Framework\TestCase;
 
 class VideoKozHandlerTest extends TestCase
 {
-    private readonly VideoKozHandler $handler;
+    private VideoKozHandler $handler;
 
     protected function setUp(): void
     {
@@ -39,7 +39,7 @@ class VideoKozHandlerTest extends TestCase
 
         $locationService = new LocationService($geoPointRepository);
         $personService = new PersonService();
-        $parser = new VideoKozParser($locationService, $personService, $packRepository);
+        $parser = new VideoParser($locationService, $personService, $packRepository);
 
         $reportManager = $this->createMock(ReportManager::class);
         $ritualService = new RitualService($ritualRepository);

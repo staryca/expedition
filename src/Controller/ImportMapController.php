@@ -20,8 +20,8 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class ImportMapController extends AbstractController
 {
-    private const ACTION_CHECK = 'check';
-    private const ACTION_IMPORT = 'import';
+    private const string ACTION_CHECK = 'check';
+    private const string ACTION_IMPORT = 'import';
 
     public function __construct(
         private readonly ExpeditionManager $expeditionManager,
@@ -57,7 +57,7 @@ class ImportMapController extends AbstractController
                     if (!isset($colors[$color])) {
                         $colors[$color] = 1;
                     } else {
-                        $colors[$color]++;
+                        ++$colors[$color];
                     }
                 }
             }
@@ -142,7 +142,7 @@ class ImportMapController extends AbstractController
             /** @var UploadedFile $file */
             $file = $data['file'];
 
-            if ($action === self::ACTION_IMPORT) {
+            if (self::ACTION_IMPORT === $action) {
                 return $this->importFile($file->getRealPath());
             } else {
                 return $this->checkFile($file->getRealPath());

@@ -12,12 +12,11 @@ use App\Parser\Columns\MapColumns;
 use App\Service\LocationService;
 use League\Csv\Exception;
 use League\Csv\InvalidArgument;
-use League\Csv\Reader;
 
-readonly class MapParser
+class MapParser extends BaseParser
 {
     public function __construct(
-        private LocationService $locationService,
+        private readonly LocationService $locationService,
     ) {
     }
 
@@ -38,13 +37,10 @@ readonly class MapParser
      */
     public function parse(string $content): array
     {
-        $file = new FileDto("");
+        $file = new FileDto('');
         $file->type = FileType::TYPE_OTHER;
 
-        $csv = Reader::fromString($content);
-        $csv->setDelimiter(';');
-        $csv->setEnclosure('"');
-        $csv->setHeaderOffset(0);
+        $csv = $this->getCsvReader($content);
         $header = $csv->getHeader();
         foreach ($csv->getRecords($header) as $record) {
             $marker = new FileMarkerDto();

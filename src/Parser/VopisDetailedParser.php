@@ -18,15 +18,14 @@ use App\Service\LocationService;
 use Carbon\Carbon;
 use League\Csv\Exception;
 use League\Csv\InvalidArgument;
-use League\Csv\Reader;
 use League\Csv\SyntaxError;
 
-readonly class VopisDetailedParser
+class VopisDetailedParser extends BaseParser
 {
     public function __construct(
-        private LocationService $locationService,
-        private CategoryService $categoryService,
-        private DanceService $danceService,
+        private readonly LocationService $locationService,
+        private readonly CategoryService $categoryService,
+        private readonly DanceService $danceService,
     ) {
     }
 
@@ -65,31 +64,28 @@ readonly class VopisDetailedParser
         $isPrevSubject = false;
         $isPrevFile = false;
 
-        $csv = Reader::fromString($contentFile);
-        $csv->setDelimiter(';');
-        $csv->setEnclosure('"');
-        $csv->setHeaderOffset(0);
+        $csv = $this->getCsvReader($contentFile);
         $header = $csv->getHeader();
         foreach ($csv->getRecords($header) as $key => $record) {
             $nameTime = trim($record[VopisDetailedColumns::NAME_TIME]);
-            if ($nameTime !== '' && mb_strlen($nameTime) < 3) {
+            if ('' !== $nameTime && mb_strlen($nameTime) < 3) {
                 continue;
             }
             $content = trim($record[VopisDetailedColumns::CONTENT]);
-            if ($nameTime === '' && $content === '') {
+            if ('' === $nameTime && '' === $content) {
                 continue;
             }
 
             if (
                 $keySubject < 0
                 || (
-                    $record[VopisDetailedColumns::INFORMANTS] === ''
-                    && $content === ''
+                    '' === $record[VopisDetailedColumns::INFORMANTS]
+                    && '' === $content
                 )
             ) {
                 if (!$isPrevSubject) {
                     if ($keySubject < 0 || $subjects[$keySubject]->name !== $nameTime) {
-                        $keySubject++;
+                        ++$keySubject;
                         $subjects[$keySubject] = new SubjectDto();
                         $subjects[$keySubject]->type = SubjectType::TYPE_AUDIO;
                         $subjects[$keySubject]->name = $nameTime;
@@ -98,7 +94,7 @@ readonly class VopisDetailedParser
                     $isPrevSubject = true;
                     $isPrevFile = false;
                 } elseif (!$isPrevFile) {
-                    $keyFile++;
+                    ++$keyFile;
                     $name = TextHelper::replaceLetters($nameTime);
                     $subjects[$keySubject]->files[$keyFile] = new FileDto($name);
                     $subjects[$keySubject]->files[$keyFile]->type = FileType::TYPE_AUDIO;
@@ -112,13 +108,7 @@ readonly class VopisDetailedParser
             } else {
                 $isPrevSubject = false;
                 if (!isset($subjects[$keySubject], $subjects[$keySubject]->files[$keyFile])) {
-                    throw new \Exception(sprintf(
-                        'Subject not found (%d, %d) row #%d: %s',
-                        $keySubject,
-                        $keyFile,
-                        $key,
-                        $content
-                    ));
+                    throw new \Exception(sprintf('Subject not found (%d, %d) row #%d: %s', $keySubject, $keyFile, $key, $content));
                 }
 
                 $marker = new FileMarkerDto();
@@ -128,19 +118,14 @@ readonly class VopisDetailedParser
                 }
 
                 $date = trim($record[VopisDetailedColumns::DATE]);
-                if ($date !== '') {
-                    if (strlen($date) === 4) {
+                if ('' !== $date) {
+                    if (4 === strlen($date)) {
                         $marker->dateAction = Carbon::createFromDate($date, 1, 1); // 01/01 as unknown
                     } else {
                         try {
                             $marker->dateAction = Carbon::createFromFormat('d.m.Y', $date);
                         } catch (\Exception $e) {
-                            throw new \Exception(sprintf(
-                                'Bad date "%s", row #%d: %s',
-                                $date,
-                                $key,
-                                $content
-                            ));
+                            throw new \Exception(sprintf('Bad date "%s", row #%d: %s', $date, $key, $content));
                         }
                     }
                 }
@@ -149,7 +134,7 @@ readonly class VopisDetailedParser
                 $content = TextHelper::removeFirstNumbers($content);
 
                 $category = $this->categoryService->detectCategory($content, $notes) ?? CategoryType::OTHER;
-                $marker->category = $category !== CategoryType::OTHER ? $category : CategoryType::STORY;
+                $marker->category = CategoryType::OTHER !== $category ? $category : CategoryType::STORY;
                 if (!CategoryType::isSystemType($category)) {
                     $marker->name = $content;
                 }
@@ -174,7 +159,7 @@ readonly class VopisDetailedParser
                 $subjects[$keySubject]->files[$keyFile]->markers[] = $marker;
 
                 $recordText = TextHelper::replaceLetters($record[VopisDetailedColumns::RECORD]);
-                if ($recordText !== '') {
+                if ('' !== $recordText) {
                     $marker->others[FileMarkerDto::OTHER_RECORD] = $recordText;
                 }
 
@@ -192,7 +177,7 @@ readonly class VopisDetailedParser
                 }
 
                 $mention = TextHelper::replaceLetters($record[VopisDetailedColumns::MENTION]);
-                if ($mention !== '') {
+                if ('' !== $mention) {
                     $marker->others[FileMarkerDto::OTHER_MENTION] = $mention;
                 }
             }

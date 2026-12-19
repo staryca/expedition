@@ -10,7 +10,7 @@ class EpisodeDto
 {
     private int $category;
     private string $text;
-    /** @var array<string> $tags */
+    /** @var array<string> */
     public array $tags = [];
     public ?Ritual $ritual = null;
 

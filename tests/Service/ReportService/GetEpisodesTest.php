@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 
 class GetEpisodesTest extends TestCase
 {
-    private readonly ReportService $reportService;
+    private ReportService $reportService;
 
     public function setUp(): void
     {

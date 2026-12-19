@@ -45,24 +45,24 @@ class RitualType
         $text = mb_strtolower($text);
 
         foreach (self::CEREMONIES as $ceremony => $words) {
-            if (mb_strpos($text, mb_strtolower($ceremony)) !== false) {
+            if (false !== mb_strpos($text, mb_strtolower($ceremony))) {
                 return $ceremony;
             }
 
             foreach ($words as $word) {
-                if (mb_strpos($text, $word) !== false) {
+                if (false !== mb_strpos($text, $word)) {
                     return $ceremony;
                 }
             }
         }
 
         foreach (self::SEASONS as $season => $words) {
-            if (mb_strpos($text, mb_strtolower($season)) !== false) {
+            if (false !== mb_strpos($text, mb_strtolower($season))) {
                 return $season;
             }
 
             foreach ($words as $word) {
-                if (mb_strpos($text, $word) !== false) {
+                if (false !== mb_strpos($text, $word)) {
                     return $season;
                 }
             }

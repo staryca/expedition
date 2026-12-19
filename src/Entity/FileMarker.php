@@ -139,32 +139,32 @@ class FileMarker
 
     public function isCategoryDance(): bool
     {
-        return $this->category === CategoryType::DANCE;
+        return CategoryType::DANCE === $this->category;
     }
 
     public function isCategoryDanceMovements(): bool
     {
-        return $this->category === CategoryType::DANCE_MOVEMENTS;
+        return CategoryType::DANCE_MOVEMENTS === $this->category;
     }
 
     public function isCategoryStory(): bool
     {
-        return $this->category === CategoryType::STORY;
+        return CategoryType::STORY === $this->category;
     }
 
     public function isCategoryQuadrille(): bool
     {
-        return $this->category === CategoryType::QUADRILLE;
+        return CategoryType::QUADRILLE === $this->category;
     }
 
     public function isCategorySong(): bool
     {
-        return $this->category === CategoryType::SONGS;
+        return CategoryType::SONGS === $this->category;
     }
 
     public function isCategoryNotOther(): bool
     {
-        return $this->category !== CategoryType::OTHER;
+        return CategoryType::OTHER !== $this->category;
     }
 
     public function isCategoryForDance(): bool
@@ -376,7 +376,7 @@ class FileMarker
     {
         $date = $this->getPublishDate();
 
-        return $date === null || $date->isPast();
+        return null === $date || $date->isPast();
     }
 
     public function setPublish(?\DateTime $publish): static

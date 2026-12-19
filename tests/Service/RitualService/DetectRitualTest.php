@@ -11,8 +11,8 @@ use PHPUnit\Framework\TestCase;
 
 class DetectRitualTest extends TestCase
 {
-    private readonly RitualService $ritualService;
-    private readonly RitualRepository $ritualRepository;
+    private RitualService $ritualService;
+    private RitualRepository $ritualRepository;
 
     public function setUp(): void
     {

@@ -19,10 +19,11 @@ class ReportBlockType
     public const int TYPE_CEREMONY = 9;
     public const int TYPE_OLD_PHOTO = 10;
     public const int TYPE_PHOTO_OF_OBJECTS = 11;
+    public const int TYPE_EVENT_RECORD = 12;
 
     public const array DETECT = [
         self::TYPE_UNDEFINED => ['іншае', 'перадача матэрыяла'],
-        self::TYPE_CONVERSATION => ['гутарка', 'вечарына'],
+        self::TYPE_CONVERSATION => ['гутарка'],
         self::TYPE_VILLAGE_TOUR => ['агляд вёскі', 'здымкі вёскі', 'схема вёскі'],
         self::TYPE_CEMETERY_TOUR => ['агляд могілак', 'здымкі могілак', 'здымка могілак', 'агляд магілак', 'пахаванне'],
         self::TYPE_BAND_RECORD => ['запіс гурта'],
@@ -40,6 +41,7 @@ class ReportBlockType
             'агляд сакральнага аб\'екта', 'здымка аб\'ектаў', 'сядзіба', 'агляд архітэктурнага помніка', 'агляд помніка',
             'агляд капліцы',
         ],
+        self::TYPE_EVENT_RECORD => ['запіс падзеі', 'вечарына'],
     ];
 
     public const array TYPES = [
@@ -54,6 +56,7 @@ class ReportBlockType
         self::TYPE_CEREMONY => 'агляд абрада',
         self::TYPE_OLD_PHOTO => 'старыя фотаздымкі',
         self::TYPE_PHOTO_OF_OBJECTS => 'здымка розных аб\'ектаў, агляд крыніцы',
+        self::TYPE_EVENT_RECORD => 'запіс падзеі',
         self::TYPE_UNDEFINED => 'іншае',
     ];
 

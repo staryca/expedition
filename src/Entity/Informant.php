@@ -68,12 +68,12 @@ class Informant
     private ?string $confession = null;
 
     #[ORM\Column(length: 200, nullable: true, options: [
-        'comment' => 'Фотаздымак інфарматара (часова, перанясецца ў іншую табліцу)'
+        'comment' => 'Фотаздымак інфарматара (часова, перанясецца ў іншую табліцу)',
     ])]
     private ?string $pathPhoto = null;
 
     #[ORM\Column(length: 1000, nullable: true, options: [
-        'comment' => 'Фотаздымак інфарматара URL (часова, перанясецца ў іншую табліцу)'
+        'comment' => 'Фотаздымак інфарматара URL (часова, перанясецца ў іншую табліцу)',
     ])]
     private ?string $urlPhoto = null;
 
@@ -173,22 +173,22 @@ class Informant
         } elseif ($this->yearBirth) {
             $from = $this->yearBirth;
         } else {
-            $from = "?";
+            $from = '?';
         }
 
         if ($this->yearDied) {
             $to = $this->yearDied;
         } elseif ($this->isDied) {
-            $to = "died";
+            $to = 'died';
         } else {
-            $to = "?";
+            $to = '?';
         }
 
         $result = $from . '-' . $to;
         if ($result === '?-?') {
             return null;
         }
-        if ($result === '?-died') {
+        if ('?-died' === $result) {
             $result = 'died';
         }
 
@@ -271,7 +271,7 @@ class Informant
 
     public function hasGender(): bool
     {
-        return $this->gender !== GenderType::UNKNOWN;
+        return GenderType::UNKNOWN !== $this->gender;
     }
 
     public function setGender(int $gender): static
@@ -467,7 +467,7 @@ class Informant
     public function getInformation(): string
     {
         $text = $this->getFirstName() . ', ';
-        if ($this->getLifeDates() !== null) {
+        if (null !== $this->getLifeDates()) {
             $text .= $this->getLifeDates() . ', ';
         }
         if (!empty($this->getBirthPlaceBe())) {
@@ -476,11 +476,11 @@ class Informant
         if (!empty($this->getCurrentPlaceBe())) {
             $text .= 'зараз у ' . $this->getCurrentPlaceBe() . ', ';
         }
-        if ($this->getNotes() !== null) {
+        if (null !== $this->getNotes()) {
             $text .= $this->getNotes() . ', ';
         }
 
-        return trim($text, " ,.");
+        return trim($text, ' ,.');
     }
 
     public function getOrganizationInformants(): Collection

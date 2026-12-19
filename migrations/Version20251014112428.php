@@ -37,21 +37,21 @@ final class Version20251014112428 extends AbstractMigration
         $this->addSql('ALTER TABLE "user" ALTER roles DROP DEFAULT');
 
         foreach (CategoryType::TYPES as $key => $type) {
-            $this->addSql('INSERT INTO category (id, playlist) VALUES (' . $key . ', NULL)');
+            $this->addSql('INSERT INTO category (id, playlist) VALUES ('.$key.', NULL)');
         }
 
         $dances = FileHelper::getArrayFromFile('src/DataFixtures/dances.csv');
         foreach ($dances as $key => $dance) {
-            $this->addSql('INSERT INTO dance (id, name, playlist) VALUES (' . $key . ', \'' . $dance . '\', NULL)');
+            $this->addSql('INSERT INTO dance (id, name, playlist) VALUES ('.$key.', \''.$dance.'\', NULL)');
         }
 
         foreach (FileMarkerAdditional::getAllImprovisations() as $key => $improvisation) {
-            $this->addSql('INSERT INTO improvisation (id, name, playlist) VALUES (' . $key . ', \'' . $improvisation . '\', NULL)');
+            $this->addSql('INSERT INTO improvisation (id, name, playlist) VALUES ('.$key.', \''.$improvisation.'\', NULL)');
         }
 
         $regions = FileHelper::getArrayFromFile('src/DataFixtures/regions.csv');
         foreach ($regions as $key => $region) {
-            $this->addSql('INSERT INTO region (id, name, playlist) VALUES (' . $key . ', \'' . $region . '\', NULL)');
+            $this->addSql('INSERT INTO region (id, name, playlist) VALUES ('.$key.', \''.$region.'\', NULL)');
         }
     }
 

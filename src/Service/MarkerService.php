@@ -78,9 +78,9 @@ readonly class MarkerService
             [$notes] = TextHelper::getNotes($notes);
 
             $parts = TextHelper::explodeWithBrackets(['"', '“', '.', ','], $notes);
-            $notes = (trim($parts[0]) === '' && isset($parts[1])) ? $parts[1] : $parts[0];
+            $notes = ('' === trim($parts[0]) && isset($parts[1])) ? $parts[1] : $parts[0];
 
-            if ($category !== null) {
+            if (null !== $category) {
                 $notes = str_replace(
                     [mb_strtolower(CategoryType::getSingleName($category)), mb_strtolower(CategoryType::getManyOrSingleName($category))],
                     '',
@@ -88,7 +88,7 @@ readonly class MarkerService
                 );
             }
             $notes = mb_ucfirst(trim($notes));
-            if ($notes === '') {
+            if ('' === $notes) {
                 $notes = '(нявызначаныя)';
             }
             $result[$notes][] = $marker;
@@ -145,15 +145,15 @@ readonly class MarkerService
 
         foreach ($marker->getTags() as $tag) {
             $category = CategoryType::getCategoryByTags($tag->getName());
-            if ($category !== null) {
+            if (null !== $category) {
                 $categories[$category] = 1;
             }
             $category = CategoryType::detectCategory($tag->getName());
-            if ($category !== null) {
+            if (null !== $category) {
                 $categories[$category] = 1;
             }
             $category = CategoryType::detectCategoryByName($tag->getName());
-            if ($category !== null) {
+            if (null !== $category) {
                 $categories[$category] = 1;
             }
         }

@@ -11,7 +11,7 @@ use ReflectionClass;
 
 class ExplodeTest extends TestCase
 {
-    private readonly ReflectionClass $reflectionSubjectService;
+    private ReflectionClass $reflectionSubjectService;
 
     public function setUp(): void
     {
