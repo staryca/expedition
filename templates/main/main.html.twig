@@ -1,0 +1,195 @@
+{% extends 'base.main.html.twig' %}
+
+{% block title %}
+    Прагляд
+{% endblock %}
+
+{% block filters %}
+    <!-- ##### FILTER #####-->
+    <div class="modal bottom-sheet" id="modal_filter">
+        <div class="modal-content modal-filter">
+            <nav class="filter-head">
+                <div class="nav-wrapper">
+                    <div class="d-flex">
+                        <button class="btn btn-icon btn-small invert waves-effect modal-close" type="button">
+                            <i class="material-icons">close</i>
+                        </button>
+                        <h5 class="use-text-subtitle2 mx-2 my-3 my-sm-2">Фільтр</h5>
+                    </div>
+                    <button class="modal-close btn-flat waves-effect" type="button">ВЫБРАЦЬ</button>
+                </div>
+            </nav>
+            <div class="filter-style" id="filter_mobile"></div>
+        </div>
+    </div>
+    <!-- ##### END FILTER #####-->
+{% endblock %}
+
+{% block body %}
+    <div class="container-wrap">
+        <!-- #### SEARCH ####-->
+        <div class="search-content">
+            <div class="container">
+                <!-- #### SORTER ####-->
+                <div class="row sorter align-items-center flex-sm-row-reverse">
+                    <div class="col-lg-3 col-sm-8 py-1 px-0">
+                        <div class="d-flex justify-content-sm-end justify-content-center align-items-center">
+                            <a class="modal-trigger btn btn-outlined primary waves-effect me-4 show-sm-down" id="open_filter" href="#modal_filter">
+                                <span class="material-icons left">filter_alt</span>
+                                Фільтр
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-9 col-sm-4 py-1 px-0">
+                        <h2 class="use-text-subtitle">
+
+                            Знойдзена <span id="result_length">{{ markers|length }}</span> з {{ filters.getAmountItems() }} запісаў
+                        </h2>
+                    </div>
+                </div>
+                <div class="row align-items-start justify-content-start">
+                    <!-- ##### FILTER #####-->
+                    <div class="col-lg-2 col-md-3 pa-0">
+                        <div class="hidden-sm-down">
+                            <!-- #### FILTER ####-->
+                            <div class="filter-style" id="filter_sidebar">
+                                <aside>
+                                    {% set filterCategories = filters.getCategories() %}
+                                    {% if filterCategories is not empty %}
+                                        <div class="filter-block filter_check">
+                                            <ul class="collection with-header">
+                                                <li class="collection-header">Тыпы</li>
+                                                <li class="collection-item waves-effect active select_all_categories">Выбраць усе</li>
+
+                                                {% set selected = filters.getSelectedCategories() %}
+                                                {% for category, count in filterCategories %}
+                                                    <li class="collection-item waves-effect">
+                                                        <label class="label-block" for="f_ca_{{ category }}">
+                                                            <input class="primary filled-in" type="checkbox"
+                                                                   id="f_ca_{{ category }}" name="f[categories][{{ category }}]"
+                                                                   {% if category in selected %}checked{% endif %}
+                                                                   value="{{ category }}">
+                                                            <span>{{ categories[category] }} ({{ count }})</span>
+                                                        </label>
+                                                    </li>
+                                                {% endfor %}
+                                            </ul>
+                                        </div>
+                                    {% endif %}
+
+                                    {% set filterRituals = filters.getRituals() %}
+                                    {% if filterRituals is not empty %}
+                                        <div class="filter-block filter_check">
+                                            <ul class="collection with-header">
+                                                <li class="collection-header">Катэгорыі</li>
+                                                <li class="collection-item waves-effect active select_all_categories">Выбраць усе</li>
+
+                                                {% set selected = filters.getSelectedRituals() %}
+                                                {% for amountDto in filterRituals %}
+                                                    <li class="collection-item waves-effect">
+                                                        <label class="label-block" for="f_ri_{{ amountDto.getId() }}">
+                                                            <input class="primary filled-in" type="checkbox"
+                                                                   id="f_ri_{{ amountDto.getId() }}" name="f[rituals][{{ amountDto.getId() }}]"
+                                                                   {% if amountDto.getId() in selected %}checked{% endif %}
+                                                                   value="{{ amountDto.getId() }}">
+                                                            <span>{{ amountDto.getName() }} ({{ amountDto.getAmount() }})</span>
+                                                        </label>
+                                                    </li>
+                                                {% endfor %}
+                                            </ul>
+                                        </div>
+                                    {% endif %}
+
+                                    {% set filterDances = filters.getDances() %}
+                                    {% if filterDances is not empty %}
+                                        <div class="filter-block filter_check">
+                                            <ul class="collection with-header">
+                                                <li class="collection-header">Танцы</li>
+                                                <li class="collection-item waves-effect active select_all_categories">Выбраць усе</li>
+
+                                                {% set selected = filters.getSelectedDances() %}
+                                                {% for amountDto in filterDances %}
+                                                    <li class="collection-item waves-effect">
+                                                        <label class="label-block" for="f_da_{{ amountDto.getId() }}">
+                                                            <input class="primary filled-in" type="checkbox"
+                                                                   id="f_da_{{ amountDto.getId() }}" name="f[dances][{{ amountDto.getId() }}]"
+                                                                   {% if amountDto.getId() in selected %}checked{% endif %}
+                                                                   value="{{ amountDto.getId() }}">
+                                                            <span>{{ amountDto.getName() }} ({{ amountDto.getAmount() }})</span>
+                                                        </label>
+                                                    </li>
+                                                {% endfor %}
+                                            </ul>
+                                        </div>
+                                    {% endif %}
+
+                                </aside>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- ##### END FILTER #####-->
+                    <!-- ##### PRODUCTS #####-->
+                    <div class="col-lg-10 col-md-9 px-sm-3 px-0">
+                        <div class="row" id="product_result" data-items="[{&quot;title&quot;:&quot;Ut sed eros finibus&quot;,&quot;img&quot;:&quot;https://res.cloudinary.com/walden-global-services/image/upload/v1544584556/dandelion/21.jpg&quot;,&quot;category&quot;:&quot;cat-a&quot;,&quot;tag&quot;:[&quot;tag-one&quot;,&quot;tag-three&quot;,&quot;tag-four&quot;],&quot;price&quot;:50,&quot;rating&quot;:5,&quot;check&quot;:&quot;check-d&quot;,&quot;radio&quot;:&quot;radio-b&quot;},{&quot;title&quot;:&quot;Cras convallis lacus orci&quot;,&quot;img&quot;:&quot;https://res.cloudinary.com/walden-global-services/image/upload/v1544584556/dandelion/22.jpg&quot;,&quot;category&quot;:&quot;cat-b&quot;,&quot;tag&quot;:[&quot;tag-one&quot;,&quot;tag-one&quot;,&quot;tag-four&quot;],&quot;price&quot;:10,&quot;rating&quot;:2,&quot;check&quot;:&quot;check-d&quot;,&quot;radio&quot;:&quot;radio-e&quot;},{&quot;title&quot;:&quot;Integer orci justo&quot;,&quot;img&quot;:&quot;https://res.cloudinary.com/walden-global-services/image/upload/v1544584556/dandelion/23.jpg&quot;,&quot;category&quot;:&quot;cat-b&quot;,&quot;tag&quot;:[&quot;tag-one&quot;],&quot;price&quot;:100,&quot;rating&quot;:5,&quot;check&quot;:&quot;check-a&quot;,&quot;radio&quot;:&quot;radio-e&quot;},{&quot;title&quot;:&quot;Ut sed eros finibus&quot;,&quot;img&quot;:&quot;https://res.cloudinary.com/walden-global-services/image/upload/v1544584555/dandelion/24.jpg&quot;,&quot;category&quot;:&quot;cat-c&quot;,&quot;tag&quot;:[&quot;tag-one&quot;,&quot;tag-two&quot;],&quot;price&quot;:80,&quot;rating&quot;:0,&quot;check&quot;:&quot;check-c&quot;,&quot;radio&quot;:&quot;radio-d&quot;},{&quot;title&quot;:&quot;Cras convallis lacus orci&quot;,&quot;img&quot;:&quot;https://res.cloudinary.com/walden-global-services/image/upload/v1544584556/dandelion/26.jpg&quot;,&quot;category&quot;:&quot;cat-d&quot;,&quot;tag&quot;:[&quot;tag-two&quot;],&quot;price&quot;:20,&quot;rating&quot;:5,&quot;check&quot;:&quot;check-b&quot;,&quot;radio&quot;:&quot;radio-a&quot;},{&quot;title&quot;:&quot;Ut sed eros finibus&quot;,&quot;img&quot;:&quot;https://res.cloudinary.com/walden-global-services/image/upload/v1544584556/dandelion/27.jpg&quot;,&quot;category&quot;:&quot;cat-e&quot;,&quot;tag&quot;:[&quot;tag-one&quot;,&quot;tag-three&quot;],&quot;price&quot;:5,&quot;rating&quot;:4,&quot;check&quot;:&quot;check-a&quot;,&quot;radio&quot;:&quot;radio-b&quot;},{&quot;title&quot;:&quot;Pellentesque ullamcorper&quot;,&quot;img&quot;:&quot;https://res.cloudinary.com/walden-global-services/image/upload/v1544584558/dandelion/28.jpg&quot;,&quot;category&quot;:&quot;cat-c&quot;,&quot;tag&quot;:[&quot;tag-one&quot;,&quot;tag-four&quot;,&quot;tag-two&quot;],&quot;price&quot;:70,&quot;rating&quot;:4,&quot;check&quot;:&quot;check-a&quot;,&quot;radio&quot;:&quot;radio-a&quot;},{&quot;title&quot;:&quot;Cras convallis lacus orci&quot;,&quot;img&quot;:&quot;https://res.cloudinary.com/walden-global-services/image/upload/v1544584558/dandelion/29.jpg&quot;,&quot;category&quot;:&quot;cat-d&quot;,&quot;tag&quot;:[&quot;tag-one&quot;,&quot;tag-three&quot;],&quot;price&quot;:74,&quot;rating&quot;:4,&quot;check&quot;:&quot;check-a&quot;,&quot;radio&quot;:&quot;radio-b&quot;},{&quot;title&quot;:&quot;Ut sed eros finibus&quot;,&quot;img&quot;:&quot;https://res.cloudinary.com/walden-global-services/image/upload/v1544584559/dandelion/30.jpg&quot;,&quot;category&quot;:&quot;cat-a&quot;,&quot;tag&quot;:[&quot;tag-one&quot;,&quot;tag-three&quot;],&quot;price&quot;:80,&quot;rating&quot;:1,&quot;check&quot;:&quot;check-b&quot;,&quot;radio&quot;:&quot;radio-b&quot;},{&quot;title&quot;:&quot;Phasellus ante massa&quot;,&quot;img&quot;:&quot;https://res.cloudinary.com/walden-global-services/image/upload/v1544584556/dandelion/21.jpg&quot;,&quot;category&quot;:&quot;cat-d&quot;,&quot;tag&quot;:[&quot;tag-one&quot;,&quot;tag-three&quot;],&quot;price&quot;:40,&quot;rating&quot;:4,&quot;check&quot;:&quot;check-d&quot;,&quot;radio&quot;:&quot;radio-a&quot;},{&quot;title&quot;:&quot;Cras convallis lacus orci&quot;,&quot;img&quot;:&quot;https://res.cloudinary.com/walden-global-services/image/upload/v1544584556/dandelion/22.jpg&quot;,&quot;category&quot;:&quot;cat-a&quot;,&quot;tag&quot;:[&quot;tag-two&quot;,&quot;tag-three&quot;],&quot;price&quot;:40,&quot;rating&quot;:0,&quot;check&quot;:&quot;check-b&quot;,&quot;radio&quot;:&quot;radio-a&quot;},{&quot;title&quot;:&quot;Ut sed eros finibus&quot;,&quot;img&quot;:&quot;https://res.cloudinary.com/walden-global-services/image/upload/v1544584556/dandelion/22.jpg&quot;,&quot;category&quot;:&quot;cat-a&quot;,&quot;tag&quot;:[&quot;tag-one&quot;],&quot;price&quot;:70,&quot;rating&quot;:0,&quot;check&quot;:&quot;check-a&quot;,&quot;radio&quot;:&quot;radio-d&quot;},{&quot;title&quot;:&quot;Phasellus ante massa&quot;,&quot;img&quot;:&quot;https://res.cloudinary.com/walden-global-services/image/upload/v1544584556/dandelion/23.jpg&quot;,&quot;category&quot;:&quot;cat-e&quot;,&quot;tag&quot;:[&quot;tag-one&quot;,&quot;tag-three&quot;],&quot;price&quot;:55,&quot;rating&quot;:2,&quot;check&quot;:&quot;check-e&quot;,&quot;radio&quot;:&quot;radio-d&quot;},{&quot;title&quot;:&quot;Pellentesque ullamcorper&quot;,&quot;img&quot;:&quot;https://res.cloudinary.com/walden-global-services/image/upload/v1544584555/dandelion/24.jpg&quot;,&quot;category&quot;:&quot;cat-a&quot;,&quot;tag&quot;:[&quot;tag-three&quot;],&quot;price&quot;:90,&quot;rating&quot;:0,&quot;check&quot;:&quot;check-d&quot;,&quot;radio&quot;:&quot;radio-c&quot;},{&quot;title&quot;:&quot;Ut sed eros finibus&quot;,&quot;img&quot;:&quot;https://res.cloudinary.com/walden-global-services/image/upload/v1544584556/dandelion/25.jpg&quot;,&quot;category&quot;:&quot;cat-a&quot;,&quot;tag&quot;:[&quot;tag-two&quot;,&quot;tag-four&quot;],&quot;price&quot;:80,&quot;rating&quot;:5,&quot;check&quot;:&quot;check-a&quot;,&quot;radio&quot;:&quot;radio-f&quot;},{&quot;title&quot;:&quot;Cras convallis lacus orci&quot;,&quot;img&quot;:&quot;https://res.cloudinary.com/walden-global-services/image/upload/v1544584556/dandelion/26.jpg&quot;,&quot;category&quot;:&quot;cat-b&quot;,&quot;tag&quot;:[&quot;tag-one&quot;,&quot;tag-two&quot;,&quot;tag-four&quot;],&quot;price&quot;:10,&quot;rating&quot;:5,&quot;check&quot;:&quot;check-e&quot;,&quot;radio&quot;:&quot;radio-a&quot;},{&quot;title&quot;:&quot;Pellentesque ullamcorper&quot;,&quot;img&quot;:&quot;https://res.cloudinary.com/walden-global-services/image/upload/v1544584556/dandelion/27.jpg&quot;,&quot;category&quot;:&quot;cat-c&quot;,&quot;tag&quot;:[&quot;tag-one&quot;,&quot;tag-three&quot;],&quot;price&quot;:100,&quot;rating&quot;:4,&quot;check&quot;:&quot;check-f&quot;,&quot;radio&quot;:&quot;radio-f&quot;},{&quot;title&quot;:&quot;Ut sed eros finibus&quot;,&quot;img&quot;:&quot;https://res.cloudinary.com/walden-global-services/image/upload/v1544584558/dandelion/28.jpg&quot;,&quot;category&quot;:&quot;cat-b&quot;,&quot;tag&quot;:[&quot;tag-one&quot;,&quot;tag-four&quot;],&quot;price&quot;:70,&quot;rating&quot;:0,&quot;check&quot;:&quot;check-d&quot;,&quot;radio&quot;:&quot;radio-b&quot;},{&quot;title&quot;:&quot;Integer orci justo&quot;,&quot;img&quot;:&quot;https://res.cloudinary.com/walden-global-services/image/upload/v1544584558/dandelion/29.jpg&quot;,&quot;category&quot;:&quot;cat-a&quot;,&quot;tag&quot;:[&quot;tag-one&quot;,&quot;tag-two&quot;,&quot;tag-four&quot;],&quot;price&quot;:10,&quot;rating&quot;:0,&quot;check&quot;:&quot;check-d&quot;,&quot;radio&quot;:&quot;radio-c&quot;},{&quot;title&quot;:&quot;Phasellus ante massa&quot;,&quot;img&quot;:&quot;https://res.cloudinary.com/walden-global-services/image/upload/v1544584559/dandelion/30.jpg&quot;,&quot;category&quot;:&quot;cat-f&quot;,&quot;tag&quot;:[&quot;tag-one&quot;,&quot;tag-two&quot;],&quot;price&quot;:20,&quot;rating&quot;:0,&quot;check&quot;:&quot;check-b&quot;,&quot;radio&quot;:&quot;radio-e&quot;},{&quot;title&quot;:&quot;Pellentesque ullamcorper&quot;,&quot;img&quot;:&quot;https://res.cloudinary.com/walden-global-services/image/upload/v1544584556/dandelion/21.jpg&quot;,&quot;category&quot;:&quot;cat-d&quot;,&quot;tag&quot;:[&quot;tag-one&quot;,&quot;tag-two&quot;,&quot;tag-four&quot;],&quot;price&quot;:80,&quot;rating&quot;:1,&quot;check&quot;:&quot;check-d&quot;,&quot;radio&quot;:&quot;radio-e&quot;},{&quot;title&quot;:&quot;Ut sed eros finibus&quot;,&quot;img&quot;:&quot;https://res.cloudinary.com/walden-global-services/image/upload/v1544584556/dandelion/22.jpg&quot;,&quot;category&quot;:&quot;cat-b&quot;,&quot;tag&quot;:[&quot;tag-one&quot;,&quot;tag-two&quot;,&quot;tag-four&quot;],&quot;price&quot;:45,&quot;rating&quot;:5,&quot;check&quot;:&quot;check-c&quot;,&quot;radio&quot;:&quot;radio-a&quot;},{&quot;title&quot;:&quot;Cras convallis lacus orci&quot;,&quot;img&quot;:&quot;https://res.cloudinary.com/walden-global-services/image/upload/v1544584556/dandelion/23.jpg&quot;,&quot;category&quot;:&quot;cat-f&quot;,&quot;tag&quot;:[&quot;tag-one&quot;,&quot;tag-two&quot;,&quot;tag-four&quot;],&quot;price&quot;:40,&quot;rating&quot;:0,&quot;check&quot;:&quot;check-c&quot;,&quot;radio&quot;:&quot;radio-a&quot;},{&quot;title&quot;:&quot;Phasellus ante massa&quot;,&quot;img&quot;:&quot;https://res.cloudinary.com/walden-global-services/image/upload/v1544584555/dandelion/24.jpg&quot;,&quot;category&quot;:&quot;cat-a&quot;,&quot;tag&quot;:[&quot;tag-one&quot;,&quot;tag-four&quot;],&quot;price&quot;:50,&quot;rating&quot;:5,&quot;check&quot;:&quot;check-f&quot;,&quot;radio&quot;:&quot;radio-c&quot;},{&quot;title&quot;:&quot;Cras convallis lacus orci&quot;,&quot;img&quot;:&quot;https://res.cloudinary.com/walden-global-services/image/upload/v1544584556/dandelion/25.jpg&quot;,&quot;category&quot;:&quot;cat-f&quot;,&quot;tag&quot;:[&quot;tag-one&quot;,&quot;tag-two&quot;],&quot;price&quot;:20,&quot;rating&quot;:3,&quot;check&quot;:&quot;check-a&quot;,&quot;radio&quot;:&quot;radio-c&quot;},{&quot;title&quot;:&quot;Pellentesque ullamcorper&quot;,&quot;img&quot;:&quot;https://res.cloudinary.com/walden-global-services/image/upload/v1544584556/dandelion/26.jpg&quot;,&quot;category&quot;:&quot;cat-b&quot;,&quot;tag&quot;:[&quot;tag-one&quot;,&quot;tag-two&quot;],&quot;price&quot;:70,&quot;rating&quot;:5,&quot;check&quot;:&quot;check-c&quot;,&quot;radio&quot;:&quot;radio-c&quot;},{&quot;title&quot;:&quot;Ut sed eros finibus&quot;,&quot;img&quot;:&quot;https://res.cloudinary.com/walden-global-services/image/upload/v1544584556/dandelion/27.jpg&quot;,&quot;category&quot;:&quot;cat-a&quot;,&quot;tag&quot;:[&quot;tag-four&quot;],&quot;price&quot;:45,&quot;rating&quot;:0,&quot;check&quot;:&quot;check-b&quot;,&quot;radio&quot;:&quot;radio-a&quot;}]">
+
+                            {% for marker in markers %}
+                                {% set report = marker.getReport() %}
+                                <div class="col col-lg-4 col-sm-6 px-sm-3 px-0">
+                                    <div class="card product-card portrait round">
+                                        {% set youtube = marker.getAdditionalYoutube() %}
+                                        {% if youtube is not empty %}
+                                            {% if marker.isPublished() %}
+                                                <a target="_blank" href="{{ marker.getAdditionalYoutubeLink() }}" class="waves-effect hidden-link">
+                                                </a>
+                                                <div class="figure">
+                                                    <div class="responsive-img" style="background-image:url(https://i.ytimg.com/vi/{{ youtube }}/0.jpg);">
+                                                    </div>
+                                                </div>
+                                            {% else %}
+                                                <div class="figure">
+                                                    <svg aria-label="" class="bd-placeholder-img card-img-top" height="270" preserveAspectRatio="xMidYMid slice" role="img" width="100%" xmlns="http://www.w3.org/2000/svg">
+                                                        <rect width="100%" height="100%" fill="#55595c"></rect>
+                                                        <text x="20%" y="50%" fill="#eceeef" dy=".3em">Відэа будзе апублікавана {{ marker.getPublishDateText() }}</text>
+                                                    </svg>
+                                                </div>
+                                            {% endif %}
+                                        {% endif %}
+
+
+                                        <div class="desc">
+                                            <div class="text">
+                                                <h6 class="title pb-2 text-truncate">
+                                                    {{ marker.getCategoryName() }}:
+                                                    {{ marker.name }}
+                                                </h6>
+                                                <p class="use-text-paragraph">
+                                                    {% if report.geoPoint %}
+                                                        <b>{{ report.geoPoint.getMiddleBeName() }}</b>
+                                                        {%- if report.geoPoint.district %},
+                                                            {{ report.geoPoint.district }}
+                                                        {% endif %}
+                                                        <a href="{{ path('content_place', {id: report.geoPoint.id}) }}"><i class="bi bi-arrow-right-circle"></i></a>
+                                                    {% else %}
+                                                        {% set reportPlace = report.getGeoPlace() %}
+                                                        {% if reportPlace %}
+                                                            {{ reportPlace }}
+                                                        {% else %}
+                                                            [невядомае месца]
+                                                        {% endif %}
+                                                    {% endif %}
+                                                </p>
+                                            </div>
+                                            <div>
+                                                <a class="btn btn-outlined primary button block waves-effect" href="{{ path('content_marker', {id: marker.id}) }}">падрабязней</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock body %}
