@@ -21,25 +21,25 @@ class MarkerFiltersDto
 
     private int $amountItems;
 
-    /** @var array<int, int> $categories */
+    /** @var array<int, int> */
     private array $categories = [];
 
-    /** @var array<int, AmountDto $rituals */
+    /** @var array<int, AmountDto> */
     private array $rituals = [];
 
-    /** @var array<int, AmountDto $dances */
+    /** @var array<int, AmountDto> */
     private array $dances = [];
 
-    /** @var array<string, int> $packs */
+    /** @var array<string, int> */
     private array $packs = [];
 
-    /** @var array<int, AmountDto $packAmounts */
+    /** @var array<int, AmountDto> */
     private array $packAmounts = [];
 
-    /** @var array<string, int> $improvisations */
+    /** @var array<string, int> */
     private array $improvisations = [];
 
-    /** @var array<int, AmountDto> $tags */
+    /** @var array<int, AmountDto> */
     private array $tags = [];
 
     private array $selected = [];
@@ -62,7 +62,7 @@ class MarkerFiltersDto
         if (!isset($this->categories[$categoryId])) {
             $this->categories[$categoryId] = 1;
         } else {
-            $this->categories[$categoryId] += 1;
+            ++$this->categories[$categoryId];
         }
     }
 
@@ -111,7 +111,7 @@ class MarkerFiltersDto
         if (!isset($this->packs[$pack])) {
             $this->packs[$pack] = 1;
         } else {
-            $this->packs[$pack] += 1;
+            ++$this->packs[$pack];
         }
     }
 
@@ -146,7 +146,7 @@ class MarkerFiltersDto
         if (!isset($this->improvisations[$improvisation])) {
             $this->improvisations[$improvisation] = 1;
         } else {
-            $this->improvisations[$improvisation] += 1;
+            ++$this->improvisations[$improvisation];
         }
     }
 
@@ -277,7 +277,6 @@ class MarkerFiltersDto
 
     /**
      * @param array<int, string> $packs
-     * @return void
      */
     public function setPackKeys(array $packs): void
     {
@@ -285,7 +284,7 @@ class MarkerFiltersDto
 
         foreach ($this->packs as $pack => $amount) {
             $key = array_search($pack, $packs);
-            if ($key !== false) {
+            if (false !== $key) {
                 $this->packAmounts[$key] = new AmountDto($key, $pack);
                 $this->packAmounts[$key]->setAmount($amount);
             }

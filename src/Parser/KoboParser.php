@@ -19,14 +19,13 @@ use App\Service\LocationService;
 use App\Service\UserService;
 use League\Csv\Exception;
 use League\Csv\InvalidArgument;
-use League\Csv\Reader;
 use League\Csv\SyntaxError;
 
-readonly class KoboParser
+class KoboParser extends BaseParser
 {
     public function __construct(
-        private LocationService $locationService,
-        private UserService $userService,
+        private readonly LocationService $locationService,
+        private readonly UserService $userService,
     ) {
     }
 
@@ -41,10 +40,7 @@ readonly class KoboParser
     {
         $informants = [];
 
-        $csv = Reader::fromString($content);
-        $csv->setDelimiter(';');
-        $csv->setEnclosure('"');
-        $csv->setHeaderOffset(0);
+        $csv = $this->getCsvReader($content);
         $header = $csv->getHeader();
         foreach ($csv->getRecords($header) as $record) {
             $informants[$record[KoboInformantColumns::INDEX]] = InformantDto::fromKobo($record);
@@ -64,10 +60,7 @@ readonly class KoboParser
     {
         $organizations = [];
 
-        $csv = Reader::fromString($content);
-        $csv->setDelimiter(';');
-        $csv->setEnclosure('"');
-        $csv->setHeaderOffset(0);
+        $csv = $this->getCsvReader($content);
         $header = $csv->getHeader();
         foreach ($csv->getRecords($header) as $record) {
             $organizations[$record[KoboOrganizationColumns::INDEX]] = OrganizationDto::fromKobo($record);
@@ -87,16 +80,13 @@ readonly class KoboParser
     {
         $reports = [];
 
-        $csv = Reader::fromString($content);
-        $csv->setDelimiter(';');
-        $csv->setEnclosure('"');
-        $csv->setHeaderOffset(0);
+        $csv = $this->getCsvReader($content);
         $header = $csv->getHeader();
         foreach ($csv->getRecords($header) as $record) {
             $reportDto = ReportDataDto::fromKobo($record);
 
             $location = $this->locationService->detectLocationByFullPlace($reportDto->place);
-            if ($location !== null) {
+            if (null !== $location) {
                 $reportDto->geoPoint = $location;
                 $reportDto->place = null;
             }
@@ -135,10 +125,7 @@ readonly class KoboParser
     {
         $contents = [];
 
-        $csv = Reader::fromString($contentCsv);
-        $csv->setDelimiter(';');
-        $csv->setEnclosure('"');
-        $csv->setHeaderOffset(0);
+        $csv = $this->getCsvReader($contentCsv);
         $header = $csv->getHeader();
         foreach ($csv->getRecords($header) as $record) {
             $contents[$record[KoboReportColumns::INDEX]] = ContentDto::fromKobo($record);
@@ -158,15 +145,12 @@ readonly class KoboParser
     {
         $tags = [];
 
-        $csv = Reader::fromString($content);
-        $csv->setDelimiter(';');
-        $csv->setEnclosure('"');
-        $csv->setHeaderOffset(0);
+        $csv = $this->getCsvReader($content);
         $header = $csv->getHeader();
         foreach ($csv->getRecords($header) as $record) {
             $indexContent = $record[KoboTagColumns::INDEX_CONTENT] ? (int) $record[KoboTagColumns::INDEX_CONTENT] : null;
             $tag = $record[KoboTagColumns::TAG] ?? null;
-            if ($tag === 'other') {
+            if ('other' === $tag || '0' === $tag || 'няма ў спісе, дадаць новы тэг' === $tag) {
                 $tag = $record[KoboTagColumns::TAG_OTHER] ?? null;
             }
 

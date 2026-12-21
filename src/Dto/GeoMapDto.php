@@ -26,13 +26,13 @@ class GeoMapDto
     /* Height of map */
     public int $height;
     public ?LatLonDto $center = null;
-    /** @var array<LatLonDto> $points */
+    /** @var array<LatLonDto> */
     public array $points = [];
-    /** @var array<string> $popups */
+    /** @var array<string> */
     public array $popups = [];
-    /** @var array<?int> $types */
+    /** @var array<?int> */
     public array $types = [];
-    /** @var array<string> $colors */
+    /** @var array<string> */
     public array $colors = [];
 
     public function __construct(int $height)
@@ -107,7 +107,7 @@ class GeoMapDto
 
             $location = '';
             foreach ($keys as $key) {
-                if ($this->types[$key] === self::TYPE_LOCATION) {
+                if (self::TYPE_LOCATION === $this->types[$key]) {
                     $location = $this->popups[$key];
                 }
             }
@@ -116,7 +116,7 @@ class GeoMapDto
             $colors = [];
             $popup = '<ul><b>' . $location . '</b>';
             foreach ($keys as $index => $key) {
-                if ($this->types[$key] !== self::TYPE_LOCATION) {
+                if (self::TYPE_LOCATION !== $this->types[$key]) {
                     if ($index < $maxItems) {
                         $popup .= '<li>' . $this->popups[$key] . '</li>';
                     } elseif ($index === $maxItems) {
@@ -148,7 +148,7 @@ class GeoMapDto
                 if (count($colors) > 1) {
                     $type = self::TYPE_COMPLEX;
                 } else {
-                    $color = current($colors);
+                    $color = key($colors);
                 }
             }
 

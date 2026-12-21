@@ -22,24 +22,24 @@ class YouTubeController extends AbstractController
         $youtube = $this->youtubeService->getYoutubeService();
 
         // by playlist (with api_key)
-        //$list = $youtube->playlistItems->listPlaylistItems('snippet', ['playlistId' => 'PLcZbXijhBgIoxkJvHt_lbm9fp72mCjcvX']);
+        // $list = $youtube->playlistItems->listPlaylistItems('snippet', ['playlistId' => 'PLcZbXijhBgIoxkJvHt_lbm9fp72mCjcvX']);
 
-/*
-        $service = new Google_Service_YouTube($client);
-*/
+        /*
+                $service = new Google_Service_YouTube($client);
+        */
         $queryParams = [
-            'id' => 'UCF-ObqklvVQ1mo4OoCTVbFA'
+            'id' => 'UCF-ObqklvVQ1mo4OoCTVbFA',
         ];
 
         $list = $youtube->channels->listChannels('snippet,contentDetails,statistics', $queryParams);
-/*
-        $queryParams = [
-            'forMine' => true,
-            'maxResults' => 25,
-            'type' => 'video'
-        ];
-        $list = $youtube->search->listSearch('id,snippet', $queryParams);
-*/
+        /*
+                $queryParams = [
+                    'forMine' => true,
+                    'maxResults' => 25,
+                    'type' => 'video'
+                ];
+                $list = $youtube->search->listSearch('id,snippet', $queryParams);
+        */
         $data = [];
         foreach ($list->getItems() as $item) {
             $data[] = [$item->getSnippet()->getTitle()];

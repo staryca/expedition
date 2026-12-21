@@ -10,7 +10,7 @@ class SubjectDto
     public ?int $type = null;
     public ?string $notes = null;
 
-    /** @var array<FileDto> $files */
+    /** @var array<FileDto> */
     public array $files = [];
 
     public function hasFileMarkers(): bool

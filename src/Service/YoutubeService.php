@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service;
 
+use App\Dto\YoutubeItemDto;
 use App\Entity\Additional\FileMarkerAdditional;
 use App\Entity\FileMarker;
 use App\Entity\Informant;
@@ -32,9 +33,9 @@ class YoutubeService
      * Only from 1 expedition!
      */
     private bool $isSetMarkers = false;
-    /** @var array<FileMarker>|null $markersByPlace */
+    /** @var array<FileMarker>|null */
     private ?array $markersByPlace = null;
-    /** @var array<FileMarker>|null $markersByType */
+    /** @var array<FileMarker>|null */
     private ?array $markersByType = null;
 
     public function __construct(
@@ -46,12 +47,12 @@ class YoutubeService
     ) {
     }
 
-    public function getTitle(FileMarker $fileMarker, int $shortener = 0): string
+    public function getTitle(FileMarker $fileMarker, bool $withStress = true, int $shortener = 0): string
     {
         $localName = $fileMarker->getAdditionalLocalName();
         $baseName = $fileMarker->getAdditionalDance();
         $improvisation = $fileMarker->getAdditionalImprovisation();
-        if ($improvisation === FileMarkerAdditional::IMPROVISATION_REGULATED) {
+        if (FileMarkerAdditional::IMPROVISATION_REGULATED === $improvisation) {
             $improvisation = ''; // Do not show 'рэгламентаваны' in title
         }
         $danceType = $fileMarker->getAdditionalPack();
@@ -74,7 +75,7 @@ class YoutubeService
         $baseNameText = str_replace(' ', '', mb_strtolower($baseName));
         // 1st shortener: hide the base name
         $part .= empty($baseName) || str_contains($localNameText, $baseNameText) || $shortener >= 1
-                || $improvisation === FileMarkerAdditional::IMPROVISATION_MIKITA_CASE || mb_strlen($localName) > 20
+                || FileMarkerAdditional::IMPROVISATION_MIKITA_CASE === $improvisation || mb_strlen($localName) > 20
             ? ''
             : ' (' . $baseName . ') ';
         if (!empty($part)) {
@@ -82,22 +83,22 @@ class YoutubeService
         }
 
         if ($fileMarker->isCategoryDance() || $fileMarker->isCategoryQuadrille()) {
-            $danceTypeOneWord = mb_substr($danceType, 1, 1) !== ' ' && mb_substr($danceType, 2, 1) !== ' ';
+            $danceTypeOneWord = ' ' !== mb_substr($danceType, 1, 1) && ' ' !== mb_substr($danceType, 2, 1);
             $texts = [];
-            if ($improvisation === FileMarkerAdditional::IMPROVISATION_VALUE) {
+            if (FileMarkerAdditional::IMPROVISATION_VALUE === $improvisation) {
                 $texts[] = $fileMarker->isCategoryQuadrille() ? mb_substr($improvisation, 0, -1) . 'ая' : $improvisation;
             }
-            if ($danceType !== '' && $danceTypeOneWord) {
+            if ('' !== $danceType && $danceTypeOneWord) {
                 $texts[] = $danceType;
             }
             $texts[] = mb_strtolower($fileMarker->getCategoryName());
             if (!$danceTypeOneWord) {
                 $texts[] = $danceType;
             }
-            if ($improvisation === FileMarkerAdditional::IMPROVISATION_MIKITA_CASE && $localName !== 'Мікіта') {
+            if (FileMarkerAdditional::IMPROVISATION_MIKITA_CASE === $improvisation && 'Мікіта' !== $localName) {
                 $texts[] = FileMarkerAdditional::IMPROVISATION_MIKITA_CASE;
             }
-            if ($improvisation !== FileMarkerAdditional::IMPROVISATION_MIKITA_CASE && $improvisation !== FileMarkerAdditional::IMPROVISATION_VALUE && !empty($improvisation)) {
+            if (FileMarkerAdditional::IMPROVISATION_MIKITA_CASE !== $improvisation && FileMarkerAdditional::IMPROVISATION_VALUE !== $improvisation && !empty($improvisation)) {
                 $texts[] = $improvisation;
             }
             $text = implode(' ', $texts);
@@ -130,10 +131,14 @@ class YoutubeService
 
         $title = trim(preg_replace('!\s+!', ' ', $title));
 
+        if (!$withStress) {
+            $title = TextHelper::replaceLetters($title);
+        }
+
         if (mb_strlen($title) > self::MAX_LENGTH_TITLE) {
             $step = $shortener < self::SHORTENER_TRUNCATE ? 1 : mb_strlen($title) - self::MAX_LENGTH_TITLE;
 
-            return $this->getTitle($fileMarker, $shortener + $step);
+            return $this->getTitle($fileMarker, $withStress, $shortener + $step);
         }
 
         return $title;
@@ -166,12 +171,12 @@ class YoutubeService
             ? $dateActionNotes
             : (empty($year) ? '' : $year . ' годзе.');
         if (!empty($date)) {
-            $byKoz = $fileMarker->getCategory() !== CategoryType::FILM && ($year > self::YEAR_START_KOZENKA || null === $year);
+            $byKoz = CategoryType::FILM !== $fileMarker->getCategory() && ($year > self::YEAR_START_KOZENKA || null === $year);
             if ($byKoz) {
                 $hasKoz = false;
                 $userReports = $fileMarker->getReport()->getUserReports();
                 foreach ($userReports as $userReport) {
-                    if ($userReport->getParticipant()->getId() === UserRepository::USER_KOZENKA_ID) {
+                    if (UserRepository::USER_KOZENKA_ID === $userReport->getParticipant()->getId()) {
                         $hasKoz = true;
                         break;
                     }
@@ -238,12 +243,12 @@ class YoutubeService
             $warning = '';
 
             // For debug of informants list
-//            $personTextOrigin = trim($fileMarker->getAdditionalValue(FileMarkerAdditional::INFORMANTS_TEXT), '.');
-//            $warning = mb_strlen($personTextOrigin) > (mb_strlen($personText) + 2)
-//                ? '<br><i class="bi bi-exclamation-diamond-fill text-danger"></i>Origin:' . (mb_strlen($personTextOrigin) - mb_strlen($personText)) . ':: ' . $personTextOrigin
-//                : '';
+            //            $personTextOrigin = trim($fileMarker->getAdditionalValue(FileMarkerAdditional::INFORMANTS_TEXT), '.');
+            //            $warning = mb_strlen($personTextOrigin) > (mb_strlen($personText) + 2)
+            //                ? '<br><i class="bi bi-exclamation-diamond-fill text-danger"></i>Origin:' . (mb_strlen($personTextOrigin) - mb_strlen($personText)) . ':: ' . $personTextOrigin
+            //                : '';
 
-            $partPersons[] = $text . ': ' . $personText . '.' . $warning;
+            $partPersons[] = $text . ': ' . trim($personText, '.') . '.' . $warning;
         }
 
         // Musicians
@@ -301,7 +306,7 @@ class YoutubeService
             $tags[] = '#' . $this->textHelper->getTagFormat($geoPoint->getDistrict(), true);
             $tags[] = '#' . $this->textHelper->getTagFormat($geoPoint->getRegion(), true);
         }
-        if ($fileMarker->getCategory() !== CategoryType::DANCE_MOVEMENTS) {
+        if (CategoryType::DANCE_MOVEMENTS !== $fileMarker->getCategory()) {
             $tags[] = '#' . $this->textHelper->getTagFormat($categoryNameMany . ' беларусаў');
         }
         if ($isFull) {
@@ -384,7 +389,7 @@ class YoutubeService
     public function getGoogleClient(): Client
     {
         $client = new Client();
-        $client->setApplicationName("Ethno-app");
+        $client->setApplicationName('Ethno-app');
 
         $client->setScopes([
             'https://www.googleapis.com/auth/youtube.readonly',
@@ -424,8 +429,8 @@ class YoutubeService
             return 'No video item';
         }
 
-        $listResponse = $youtube->videos->listVideos("snippet", ['id' => $videoId]);
-        if ($listResponse === null) {
+        $listResponse = $youtube->videos->listVideos('snippet', ['id' => $videoId]);
+        if (null === $listResponse) {
             return null;
         }
         if (0 === count($listResponse->getItems())) {
@@ -434,7 +439,7 @@ class YoutubeService
         $video = $listResponse->getItems()[0];
         $snippet = $video->getSnippet();
 
-        $title = $this->getTitle($fileMarker);
+        $title = $this->getTitle($fileMarker, false);
         $snippet->setTitle($title);
         $snippet->setDefaultAudioLanguage(self::LANG_BE);
 
@@ -463,8 +468,8 @@ class YoutubeService
             return 'No video item';
         }
 
-        $listResponse = $youtube->videos->listVideos("status", ['id' => $videoId]);
-        if ($listResponse === null) {
+        $listResponse = $youtube->videos->listVideos('status', ['id' => $videoId]);
+        if (null === $listResponse) {
             return null;
         }
         if (0 === count($listResponse->getItems())) {
@@ -480,7 +485,7 @@ class YoutubeService
         $result = $youtube->videos->update('status', $video);
 
         if (!is_string($result)) {
-            $fileMarker->addAdditional(FileMarkerAdditional::STATUS_SHEDULED, '1');
+            $fileMarker->addAdditional(FileMarkerAdditional::STATUS_SCHEDULED, '1');
         }
 
         return $result;
@@ -499,8 +504,8 @@ class YoutubeService
             return 'No video item';
         }
 
-        $listResponse = $youtube->videos->listVideos("status", ['id' => $videoId]);
-        if ($listResponse === null) {
+        $listResponse = $youtube->videos->listVideos('status', ['id' => $videoId]);
+        if (null === $listResponse) {
             return null;
         }
         if (0 === count($listResponse->getItems())) {
@@ -615,8 +620,8 @@ class YoutubeService
             $result['videos_in_playlist'][] = $videoId;
 
             $markerId = array_search($videoId, $videoIds);
-            if ($markerId !== false) {
-                $result['in_playlist']++;
+            if (false !== $markerId) {
+                ++$result['in_playlist'];
                 unset($videoIds[$markerId]);
             } else {
                 try {
@@ -628,7 +633,7 @@ class YoutubeService
                     return $result;
                 }
 
-                $result['deleted_from_playlist']++;
+                ++$result['deleted_from_playlist'];
             }
         }
 
@@ -653,7 +658,7 @@ class YoutubeService
 
                 break;
             }
-            $result['added_to_playlist']++;
+            ++$result['added_to_playlist'];
         }
 
         return $result;
@@ -688,7 +693,7 @@ class YoutubeService
                 $improvisation = FileMarkerAdditional::IMPROVISATION_REGULATED;
             }
 
-            $danceTypeOneWord = mb_substr($danceType, 1, 1) !== ' ' && mb_substr($danceType, 2, 1) !== ' ';
+            $danceTypeOneWord = ' ' !== mb_substr($danceType, 1, 1) && ' ' !== mb_substr($danceType, 2, 1);
 
             $texts = [];
             $tradition_text = FileMarkerAdditional::getTradition($tradition);
@@ -698,10 +703,10 @@ class YoutubeService
             if (null === $ritual && !$fileMarker->isCategoryQuadrille()) {
                 $texts[] = 'пазаабрадавы';
             }
-            if ($danceTypeOneWord && $improvisation === FileMarkerAdditional::IMPROVISATION_VALUE) {
+            if ($danceTypeOneWord && FileMarkerAdditional::IMPROVISATION_VALUE === $improvisation) {
                 $texts[] = FileMarkerAdditional::IMPROVISATION_VALUE;
             }
-            if ($danceType !== '' && $danceTypeOneWord) {
+            if ('' !== $danceType && $danceTypeOneWord) {
                 $texts[] = $danceType;
             }
             $texts[] = $fileMarker->isCategoryDance()
@@ -713,14 +718,14 @@ class YoutubeService
             if (!empty($localName)) {
                 $texts[] = TextHelper::getTextWithQuotation($localName);
             }
-            if ($improvisation === FileMarkerAdditional::IMPROVISATION_MIKITA_CASE && $localName !== 'Мікіта') {
+            if (FileMarkerAdditional::IMPROVISATION_MIKITA_CASE === $improvisation && 'Мікіта' !== $localName) {
                 $texts[] = FileMarkerAdditional::IMPROVISATION_MIKITA_CASE;
             }
-            if ($improvisation === FileMarkerAdditional::IMPROVISATION_REGULATED) {
+            if (FileMarkerAdditional::IMPROVISATION_REGULATED === $improvisation) {
                 $texts[] = 'з устойлівай кампазіцыяй';
             } elseif (
-                $improvisation !== FileMarkerAdditional::IMPROVISATION_MIKITA_CASE
-                && $improvisation !== FileMarkerAdditional::IMPROVISATION_VALUE
+                FileMarkerAdditional::IMPROVISATION_MIKITA_CASE !== $improvisation
+                && FileMarkerAdditional::IMPROVISATION_VALUE !== $improvisation
                 && !empty($improvisation)
             ) {
                 $texts[] = $improvisation;
@@ -732,27 +737,27 @@ class YoutubeService
             $text = implode(' ', $texts);
 
             return mb_strtoupper(mb_substr($text, 0, 1)) . mb_substr($text, 1);
-        } elseif ($fileMarker->isCategoryNotOther() && $fileMarker->getCategory() !== CategoryType::CHORUSES) {
+        } elseif ($fileMarker->isCategoryNotOther() && CategoryType::CHORUSES !== $fileMarker->getCategory()) {
             $texts = [];
             $tradition_text = FileMarkerAdditional::getTradition($tradition);
             if (!empty($tradition_text)) {
                 $texts[] = $tradition_text;
             }
-            if ($danceType !== '') {
+            if ('' !== $danceType) {
                 $texts[] = $danceType;
             }
-            if ($improvisation !== '') {
+            if ('' !== $improvisation) {
                 $texts[] = $improvisation;
             }
 
             $categoryName = $fileMarker->getCategoryName();
             $nameHasType =
                 (!empty($localName) && !empty($categoryName) && str_contains(mb_strtolower($localName), mb_strtolower($categoryName)))
-                || ($fileMarker->getCategory() === CategoryType::KARAHOD && str_contains(mb_strtolower($localName), 'танок'));
+                || (CategoryType::KARAHOD === $fileMarker->getCategory() && str_contains(mb_strtolower($localName), 'танок'));
             if (!empty($categoryName) && !$nameHasType) {
                 if ($fileMarker->isCategoryDanceMovements()) {
                     $texts = [
-                        CategoryType::getDanceMovementName($texts)
+                        CategoryType::getDanceMovementName($texts),
                     ];
                 } else {
                     $texts[] = empty($texts) ? $categoryName : mb_strtolower($categoryName);
@@ -771,5 +776,52 @@ class YoutubeService
         }
 
         return '';
+    }
+
+    /**
+     * @return array<YoutubeItemDto>
+     *
+     * @throws Exception
+     * @throws \Google\Exception
+     */
+    public function getAllVideosFromChannel(string $channelId): array
+    {
+        $youtube = $this->getYoutubeService();
+
+        $result = [];
+        $queryParams = [
+            'channelId' => $channelId,
+            'type' => 'video',
+            'maxResults' => 50,
+        ];
+
+        $amountItems = 1;
+        $count = 0;
+        while ($count < $amountItems) {
+            $list = $youtube->search->listSearch('id,snippet', $queryParams);
+
+            foreach ($list->getItems() as $item) {
+                $youtubeItem = new YoutubeItemDto();
+                $youtubeItem->id = $item->getId()->videoId;
+                $youtubeItem->title = $item->getSnippet()->getTitle();
+                $youtubeItem->description = $item->getSnippet()->getDescription();
+
+                $publishedAt = $item->getSnippet()->getPublishedAt();
+                $youtubeItem->publishedAt = empty($publishedAt) ? null : Carbon::parse($publishedAt);
+
+                $result[] = $youtubeItem;
+                ++$count;
+            }
+
+            if (0 === $count) {
+                break;
+            }
+
+            // $amountItems = $list->getPageInfo()->getTotalResults();
+            $nextPage = $list->nextPageToken;
+            $queryParams['pageToken'] = $nextPage;
+        }
+
+        return $result;
     }
 }

@@ -13,12 +13,12 @@ class ImefDto extends PlaceDto
     public string $name = '';
     public ?int $category = null;
 
-    /** @var array<string> $tags */
+    /** @var array<string> */
     public array $tags = [];
     public ?Ritual $ritual = null;
-    /** @var array<UserDto> $users */
+    /** @var array<UserDto> */
     public array $users = [];
-    /** @var array<InformantDto> $informants */
+    /** @var array<InformantDto> */
     public array $informants = [];
 
     // for debug

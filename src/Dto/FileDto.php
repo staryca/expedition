@@ -12,9 +12,9 @@ class FileDto extends FilePathDto
 
     public ?string $notes = null;
 
-    /** @var array<FileMarkerDto> $markers */
+    /** @var array<FileMarkerDto> */
     public array $markers = [];
 
-    /** @var array<VideoItemDto> $videoItems */
+    /** @var array<VideoItemDto> */
     public array $videoItems = [];
 }

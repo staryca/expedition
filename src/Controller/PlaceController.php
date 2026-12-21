@@ -43,7 +43,7 @@ class PlaceController extends AbstractController
         $points = [];
         $reports = $this->reportRepository->findAllActive();
         foreach ($reports as $report) {
-            if ($report->getGeoPoint() !== null && !isset($points[$report->getGeoPoint()->getId()])) {
+            if (null !== $report->getGeoPoint() && !isset($points[$report->getGeoPoint()->getId()])) {
                 $points[$report->getGeoPoint()->getId()] = $report->getGeoPoint();
             }
         }
@@ -159,7 +159,7 @@ class PlaceController extends AbstractController
         foreach ($markersByCategory as $category => $markers) {
             $categories[$key] = $category;
             $markerGroups[$key] = $markers;
-            $key++;
+            ++$key;
         }
 
         $geoMapData = [];
@@ -202,7 +202,7 @@ class PlaceController extends AbstractController
         $markersByCategory = [];
         $markerGroups = $this->markerService->getGroupedMarkersInLocation($geoPoint);
         foreach ($markerGroups as $category => $markers) {
-            if ($category === CategoryType::SONGS || CategoryType::isSystemType($category)) {
+            if (CategoryType::SONGS === $category || CategoryType::isSystemType($category)) {
                 continue;
             }
 
@@ -237,7 +237,7 @@ class PlaceController extends AbstractController
         foreach ($informantsByLocation as $location => $informants) {
             $groups[$key] = $location;
             $informantGroups[$key] = $informants;
-            $key++;
+            ++$key;
         }
 
         $geoMapData = [];
@@ -299,7 +299,7 @@ class PlaceController extends AbstractController
         $markersByCategory = [];
         $markerGroups = $this->markerService->getGroupedMarkersInLocation(null, $district);
         foreach ($markerGroups as $category => $markers) {
-            if ($category === CategoryType::SONGS || CategoryType::isSystemType($category)) {
+            if (CategoryType::SONGS === $category || CategoryType::isSystemType($category)) {
                 continue;
             }
 

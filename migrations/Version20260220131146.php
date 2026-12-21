@@ -29,7 +29,7 @@ final class Version20260220131146 extends AbstractMigration
 
         $regions = FileHelper::getArrayFromFile('src/DataFixtures/regions.csv');
         foreach ($regions as $key => $region) {
-            $this->addSql('INSERT INTO region (id, name, playlist) VALUES (' . $key . ', \'' . $region . '\', NULL)');
+            $this->addSql('INSERT INTO region (id, name, playlist) VALUES ('.$key.', \''.$region.'\', NULL)');
         }
 
         $this->addSql('ALTER TABLE pack ALTER id DROP DEFAULT');

@@ -27,7 +27,6 @@ class StudentDto extends PlaceDto
 
     /**
      * @param array<string> $locations
-     * @return void
      */
     public function addLocations(array $locations): void
     {

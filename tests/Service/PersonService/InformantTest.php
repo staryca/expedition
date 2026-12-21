@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 
 class InformantTest extends TestCase
 {
-    private readonly PersonService $personService;
+    private PersonService $personService;
 
     public function setUp(): void
     {

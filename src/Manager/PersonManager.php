@@ -88,6 +88,7 @@ readonly class PersonManager
 
         return $result;
     }
+
     private function mergeFullInformants(Informant &$informant1, Informant $informant2, bool $isFull): array
     {
         $result = [];

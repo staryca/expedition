@@ -35,7 +35,7 @@ readonly class UserService
         $text = str_replace('=', '-', $text);
 
         $blocks = explode(';', $text);
-        if (count($blocks) === 1) {
+        if (1 === count($blocks)) {
             $blocks = TextHelper::explodeWithBrackets([','], $text);
         }
         foreach ($blocks as $block) {
@@ -49,7 +49,7 @@ readonly class UserService
             }
 
             [$part1, $part2] = TextHelper::getNotes($rolesText);
-            if ($part2 === '') {
+            if ('' === $part2) {
                 $rolesText = $part1;
             } else {
                 $fullName .= ' ' . $part1;
@@ -80,13 +80,12 @@ readonly class UserService
                 }
             }
 
-            if (count($result) === 0 && count($roleKeys) === 0) {
+            if (0 === count($result) && 0 === count($roleKeys)) {
                 $roleKeys[] = UserRoleType::ROLE_LEADER;
             }
-            if (count($result) > 0 && count($roleKeys) === 0) {
+            if (count($result) > 0 && 0 === count($roleKeys)) {
                 $roleKeys[] = UserRoleType::ROLE_VIEWER;
             }
-
 
             $userRole = new UserRolesDto();
             $userRole->user = $user;
@@ -140,7 +139,7 @@ readonly class UserService
             $firstName .= ' ' . $secondName;
         }
 
-        if (empty($firstName) && GenderType::getGender($lastName) !== GenderType::UNKNOWN) {
+        if (empty($firstName) && GenderType::UNKNOWN !== GenderType::getGender($lastName)) {
             $firstName = $lastName;
             $lastName = '';
         }

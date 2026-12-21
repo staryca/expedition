@@ -8,18 +8,18 @@ use App\Entity\GeoPoint;
 
 class GeoAmountDto
 {
-    /** @var array<AmountDto> $regions */
+    /** @var array<AmountDto> */
     private array $regions = [];
 
-    /** @var array<int, array<AmountDto>> $districts */
+    /** @var array<int, array<AmountDto>> */
     private array $districts = [];
 
-    /** @var array<int, string> $districtKeys */
+    /** @var array<int, string> */
     private array $districtKeys = [];
 
     private int $districtAmount = 0;
 
-    /** @var array<int, array<string, PointAmountDto>> $places */
+    /** @var array<int, array<string, PointAmountDto>> */
     private array $places = [];
 
     /**
@@ -46,24 +46,24 @@ class GeoAmountDto
     {
         $region = $geoPoint->getRegion();
         $regionKey = $this->findItemByName($region, $this->regions);
-        if ($regionKey === null && !empty($region)) {
+        if (null === $regionKey && !empty($region)) {
             $regionKey = count($this->regions);
             $this->regions[$regionKey] = new AmountDto($regionKey, $region);
             $this->districts[$regionKey] = [];
         }
 
-        if ($regionKey !== null) {
+        if (null !== $regionKey) {
             $this->regions[$regionKey]->increaseAmount();
 
             $district = $geoPoint->getDistrict();
             $districtKey = $this->findItemByName($district, $this->districts[$regionKey]);
-            if ($districtKey === null && !empty($district)) {
+            if (null === $districtKey && !empty($district)) {
                 $districtKey = $this->districtAmount++;
                 $this->districts[$regionKey][$districtKey] = new AmountDto($districtKey, $district);
                 $this->places[$districtKey] = [];
             }
 
-            if ($districtKey !== null) {
+            if (null !== $districtKey) {
                 $this->districts[$regionKey][$districtKey]->increaseAmount();
 
                 $geoId = $geoPoint->getId();
@@ -110,7 +110,7 @@ class GeoAmountDto
         foreach ($this->districts as $districtsInRegion) {
             foreach ($districtsInRegion as $amountDto) {
                 $key = array_search($amountDto->getName(), $this->districtKeys, true);
-                if ($key !== false) {
+                if (false !== $key) {
                     $amountDto->updateId($key);
                     $districts[$key] = $amountDto;
                 }
@@ -146,7 +146,6 @@ class GeoAmountDto
 
     /**
      * @param array<int, string> $regions
-     * @return void
      */
     public function setRegionKeys(array $regions): void
     {

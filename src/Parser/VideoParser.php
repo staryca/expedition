@@ -17,14 +17,13 @@ use App\Service\PersonService;
 use Carbon\Carbon;
 use League\Csv\Exception;
 use League\Csv\InvalidArgument;
-use League\Csv\Reader;
 
-readonly class VideoKozParser
+class VideoParser extends BaseParser
 {
     public function __construct(
-        private LocationService $locationService,
-        private PersonService $personService,
-        private PackRepository $packRepository,
+        private readonly LocationService $locationService,
+        private readonly PersonService $personService,
+        private readonly PackRepository $packRepository,
     ) {
     }
 
@@ -43,31 +42,28 @@ readonly class VideoKozParser
      * @throws Exception
      * @throws InvalidArgument
      */
-    public function parse(string $content): array
+    public function parseFromTable(string $content): array
     {
         /** @var array<FileDto> $files */
         $files = [];
         $key = -1;
         $count = 0;
 
-        $csv = Reader::fromString($content);
-        $csv->setDelimiter(';');
-        $csv->setEnclosure('"');
-        $csv->setHeaderOffset(0);
+        $csv = $this->getCsvReader($content);
         $header = $csv->getHeader();
         foreach ($csv->getRecords($header) as $record) {
-            $count++;
+            ++$count;
             $filename = $record[VideoKozColumns::FILENAME];
             [$filename] = TextHelper::getNotes($filename);
-            if ($filename === '') {
+            if ('' === $filename) {
                 continue;
             }
-            if ($record[VideoKozColumns::VISIBLE] === '0') {
+            if ('0' === $record[VideoKozColumns::VISIBLE]) {
                 continue;
             }
 
             if ($key < 0 || $files[$key]->getFilename() !== $filename) {
-                $key++;
+                ++$key;
                 $files[$key] = new FileDto($filename);
                 $files[$key]->type = FileType::TYPE_VIDEO;
             }
@@ -133,13 +129,13 @@ readonly class VideoKozParser
                 $videoDto->informants =
                     [
                         ...$videoDto->informants,
-                        ...$this->personService->getInformants($record[VideoKozColumns::MUSICIANS], '', true)
+                        ...$this->personService->getInformants($record[VideoKozColumns::MUSICIANS], '', true),
                     ];
             }
 
             $dateAction = self::getValue($record, VideoKozColumns::DATE_RECORD);
             if (!empty($dateAction)) {
-                if ($dateAction[0] === '(') {
+                if ('(' === $dateAction[0]) {
                     $dateActionNotes = trim(str_replace(['(', ')'], '', $dateAction));
                     $videoDto->dateActionNotes = $dateActionNotes;
                 } elseif (strlen($dateAction) < 5) {
@@ -148,12 +144,7 @@ readonly class VideoKozParser
                     try {
                         $videoDto->dateAction = Carbon::createFromFormat('d.m.Y', $dateAction);
                     } catch (\Exception $e) {
-                        throw new \Exception(sprintf(
-                            'Bad date "%s", row #%d: %s',
-                            $dateAction,
-                            $count,
-                            implode(';', $record)
-                        ));
+                        throw new \Exception(sprintf('Bad date "%s", row #%d: %s', $dateAction, $count, implode(';', $record)));
                     }
                 }
             }
@@ -162,6 +153,34 @@ readonly class VideoKozParser
         }
 
         return $files;
+    }
+
+    public function parseFromYoutube(string $videoId, string $title, string $description): VideoItemDto
+    {
+        $videoDto = new VideoItemDto();
+        $videoDto->number = null;
+
+        $locationText = '';
+        $location = $this->locationService->parsePlace($title, null, null, $locationText);
+        if ($location) {
+            $videoDto->geoPoint = $location;
+        } else {
+            $videoDto->place = $locationText;
+        }
+
+        $videoDto->category = CategoryType::findId($title, '');
+        $videoDto->baseName = null;
+        $videoDto->localName = $title;
+        $videoDto->youTube = $videoId;
+        $videoDto->pack = null;
+        $videoDto->improvisation = null;
+        $videoDto->ritual = null;
+        $videoDto->tradition = null;
+        $videoDto->notes = $description;
+        $videoDto->source = null;
+        $videoDto->texts = null;
+
+        return $videoDto;
     }
 
     private function getYoutube(?string $text): ?string
@@ -176,13 +195,13 @@ readonly class VideoKozParser
             return $parts['path'] ?? null;
         }
 
-        if ($parts['host'] === 'www.youtube.com') {
+        if ('www.youtube.com' === $parts['host']) {
             parse_str($parts['query'], $params);
 
             return $params['v'] ?? null;
         }
 
-        if ($parts['host'] === 'youtu.be') {
+        if ('youtu.be' === $parts['host']) {
             return mb_substr($parts['path'], 1);
         }
 

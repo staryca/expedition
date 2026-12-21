@@ -25,7 +25,7 @@ readonly class SearchService
         foreach ($reportBlock->getTags() as $tag) {
             $tags .= $tag->getName() . ', ';
         }
-        $tags = trim($tags, " ,");
+        $tags = trim($tags, ' ,');
         $searchIndex .= empty($tags) ? '' : $tags . '. ';
 
         $organization = $reportBlock->getOrganization();
@@ -38,10 +38,10 @@ readonly class SearchService
                     $informant = $organizationInformant->getInformant();
                     $text .= $informant->getInformation() . '; ';
                 }
-                $text = trim($text, " ,");
+                $text = trim($text, ' ,');
                 $org .= empty($text) ? '' : $text . '. ';
             }
-            $org = trim($org, " ,.");
+            $org = trim($org, ' ,.');
             $searchIndex .= $org . '. ';
         }
 
@@ -50,7 +50,7 @@ readonly class SearchService
             foreach ($reportBlock->getInformants() as $informant) {
                 $inf .= $informant->getInformation() . '; ';
             }
-            $inf = trim($inf, " ,;");
+            $inf = trim($inf, ' ,;');
             $searchIndex .= $inf . '. ';
         }
 
@@ -59,25 +59,25 @@ readonly class SearchService
             $subtexts = [];
             foreach ($reportBlock->getTasks() as $task) {
                 $subtext = '';
-                if ($task->getStatus() === TaskStatus::TIP) {
+                if (TaskStatus::TIP === $task->getStatus()) {
                     $subtext .= 'наводка: ';
                 }
-                $subtext .= trim((string) $task->getContent(), " .,;") . ', ';
-                if ($task->getInformant() !== null) {
+                $subtext .= trim((string) $task->getContent(), ' .,;') . ', ';
+                if (null !== $task->getInformant()) {
                     $informant = $task->getInformant();
                     $subtext .= $informant->getInformation() . ', ';
                 }
-                $subtexts[] = trim($subtext, " ,");
+                $subtexts[] = trim($subtext, ' ,');
             }
             $text .= implode('; ', $subtexts);
             $searchIndex .= $text . '. ';
         }
 
-        if ($reportBlock->getDescription() !== null) {
+        if (null !== $reportBlock->getDescription()) {
             $searchIndex .= trim($reportBlock->getDescription(), " .,;\t\n\r\0\x0B") . '. ';
         }
 
-        if ($reportBlock->getContentFile() !== null) {
+        if (null !== $reportBlock->getContentFile()) {
             $searchIndex .= 'Змест: ' . $this->getSearchIndexForFile($reportBlock->getContentFile()) . '. ';
         }
 
@@ -86,7 +86,7 @@ readonly class SearchService
             foreach ($reportBlock->getRealFiles() as $file) {
                 $text .= $this->getSearchIndexForFile($file) . '. ';
             }
-            $text = trim($text, " ,;");
+            $text = trim($text, ' ,;');
             $searchIndex .= $text . '. ';
         }
 
@@ -132,7 +132,7 @@ readonly class SearchService
                 }
                 $texts += $this->fileMarkerRepository->getTagNamesByMarker($fileMarker);
                 if (!empty($fileMarker->getNotes())) {
-                    $texts[] = trim($fileMarker->getNotes(), " ,.;");
+                    $texts[] = trim($fileMarker->getNotes(), ' ,.;');
                 }
                 $subtexts[] = implode(', ', $texts);
             }
@@ -145,10 +145,10 @@ readonly class SearchService
                 $text .= $file->getSizeText() . ', ';
             }
             if ($file->getComment()) {
-                $text .= trim($file->getComment(), " ,.;") . ', ';
+                $text .= trim($file->getComment(), ' ,.;') . ', ';
             }
             if (!empty($text)) {
-                $text = trim($text, " ,.;") . '. ';
+                $text = trim($text, ' ,.;') . '. ';
             }
 
             $printMarkers = $partMarkers ? $markers : $file->getFileMarkers();
@@ -163,10 +163,10 @@ readonly class SearchService
                 }
                 $texts += $this->fileMarkerRepository->getTagNamesByMarker($fileMarker);
                 if (!empty($fileMarker->getNotes())) {
-                    $texts[] = trim($fileMarker->getNotes(), " ,.;");
+                    $texts[] = trim($fileMarker->getNotes(), ' ,.;');
                 }
                 if (!empty($fileMarker->getDecoding())) {
-                    $texts[] = trim($fileMarker->getDecoding(), " ,.;");
+                    $texts[] = trim($fileMarker->getDecoding(), ' ,.;');
                 }
                 $subtexts[] = implode(', ', $texts);
             }

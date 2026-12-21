@@ -202,7 +202,7 @@ class Subject
         foreach ($this->getFiles() as $file) {
             foreach ($file->getFileMarkers() as $fileMarker) {
                 if (null !== $fileMarker->getDecoding()) {
-                    $amount++;
+                    ++$amount;
                 }
             }
         }

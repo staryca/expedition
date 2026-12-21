@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
 
 class ImefParserTest extends TestCase
 {
-    private readonly ImefParser $parser;
+    private ImefParser $parser;
 
     public function setUp(): void
     {

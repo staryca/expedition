@@ -8,7 +8,7 @@ use App\Entity\Additional\Artist;
 use App\Entity\GeoPoint;
 use App\Entity\Pack;
 use App\Entity\Type\CategoryType;
-use App\Parser\VideoKozParser;
+use App\Parser\VideoParser;
 use App\Repository\GeoPointRepository;
 use App\Repository\PackRepository;
 use App\Service\LocationService;
@@ -18,9 +18,9 @@ use PHPUnit\Framework\TestCase;
 
 class VideoKozParserTest extends TestCase
 {
-    private readonly VideoKozParser $parser;
-    private readonly GeoPointRepository|MockObject $geoPointRepository;
-    private readonly PackRepository|MockObject $packRepository;
+    private VideoParser $parser;
+    private GeoPointRepository|MockObject $geoPointRepository;
+    private PackRepository|MockObject $packRepository;
 
     protected function setUp(): void
     {
@@ -31,7 +31,7 @@ class VideoKozParserTest extends TestCase
 
         $locationService = new LocationService($this->geoPointRepository);
         $personService = new PersonService();
-        $this->parser = new VideoKozParser($locationService, $personService, $this->packRepository);
+        $this->parser = new VideoParser($locationService, $personService, $this->packRepository);
     }
 
     public function testParse(): void
@@ -50,7 +50,7 @@ class VideoKozParserTest extends TestCase
         $filename = __DIR__ . '/videos.csv';
         $content = file_get_contents($filename);
 
-        $files = $this->parser->parse($content);
+        $files = $this->parser->parseFromTable($content);
 
         $this->assertCount(4, $files);
 

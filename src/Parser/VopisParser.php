@@ -12,9 +12,8 @@ use App\Service\DanceService;
 use App\Service\LocationService;
 use League\Csv\Exception;
 use League\Csv\InvalidArgument;
-use League\Csv\Reader;
 
-class VopisParser
+class VopisParser extends BaseParser
 {
     private const string NAME_TECHNICAL = '***';
     private const string NAME_GROUP = '+++';
@@ -43,33 +42,31 @@ class VopisParser
         $files = [];
         $key = -1;
 
-        $csv = Reader::fromString($content);
-        $csv->setDelimiter(';');
-        $csv->setEnclosure('"');
+        $csv = $this->getCsvReader($content, false);
         foreach ($csv->getRecords() as $record) {
-            if ($record[0] === '') {
+            if ('' === $record[0]) {
                 continue;
             }
             if (
                 $key < 0
                 || (
-                    $record[1] === ''
-                    && $record[2] === ''
+                    '' === $record[1]
+                    && '' === $record[2]
                     && ($withTime || !is_numeric(mb_substr($record[0], 0, 1)))
                 )
             ) {
-                $key++;
+                ++$key;
                 $files[$key] = new FileDto($record[0]);
                 $files[$key]->type = FileType::TYPE_AUDIO;
             } else {
                 $marker = new FileMarkerDto();
-                if ($key === 0 && $files[$key]->markers === []) {
+                if (0 === $key && [] === $files[$key]->markers) {
                     $marker->isNewBlock = true;
                 }
 
                 if ($withTime) {
                     $time = trim($record[0]);
-                    $marker->timeFrom = ($time[1] === ':' ? '0' : '') . $time;
+                    $marker->timeFrom = (':' === $time[1] ? '0' : '') . $time;
                 }
                 $index = $withTime ? 1 : 0;
 
@@ -79,25 +76,25 @@ class VopisParser
                     $name = mb_substr($name, $pos + 1);
                 }
                 $category = CategoryType::findId($name, '');
-                if ($category !== null && CategoryType::isSystemType($category)) {
+                if (null !== $category && CategoryType::isSystemType($category)) {
                     $marker->category = $category;
                 } else {
-                    if ($name === self::NAME_TECHNICAL) {
+                    if (self::NAME_TECHNICAL === $name) {
                         $marker->isNewBlock = true;
                     }
                     if (!$category) {
-                        $category = $name !== self::NAME_GROUP
+                        $category = self::NAME_GROUP !== $name
                             ? CategoryType::detectCategory($name, $notes, CategoryType::OTHER)
                             : CategoryType::OTHER;
                     }
                     $marker->category = $category;
-                    if ($marker->category === CategoryType::OTHER && self::isTechName($name)) {
+                    if (CategoryType::OTHER === $marker->category && self::isTechName($name)) {
                         $marker->notes = $notes;
                     }
                     if (!self::isTechName($name)) {
                         $marker->name = $name;
                         $marker->notes = $notes;
-                        if ($marker->category === CategoryType::OTHER) {
+                        if (CategoryType::OTHER === $marker->category) {
                             $marker->category = CategoryType::STORY;
                         }
 

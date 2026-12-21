@@ -100,7 +100,7 @@ class CategoryType
         self::SONGS => ['песень', 'песьня', 'песьні', 'галашэнне'],
         self::STORY => ['аповеды пра', 'аповед пра', 'аповед', 'размова', 'расказ', 'апавяданні'],
         self::ABOUT_DANCES => [
-            'згадваньне пра танцы', 'як танцавалі', 'пра танец', 'каманда ў танцах', 'каманды ў танцах'
+            'згадваньне пра танцы', 'як танцавалі', 'пра танец', 'каманда ў танцах', 'каманды ў танцах',
         ],
         self::FAIRY_TALE => ['казка пра'],
         self::PARABLE => ['прытча'],
@@ -149,7 +149,7 @@ class CategoryType
         ],
         self::STORY => [
             'апавядае', 'анекдот', 'былічка',
-        ]
+        ],
     ];
 
     private const array VARIANTS_SONG_CEREMONY = [
@@ -235,24 +235,24 @@ class CategoryType
     public const array TYPES_BY_TAGS = [
         self::KARAHOD => ['карагоды', 'веснавыя карагоды'],
         self::DANCE => ['танцы'],
-        self::QUADRILLE =>  ['кадрыля'],
-        self::DANCE_GAME =>  ['танец-гульня'],
+        self::QUADRILLE => ['кадрыля'],
+        self::DANCE_GAME => ['танец-гульня'],
         self::CHORUSES => ['прыпеўкі'],
-        self::MELODY =>  ['найгрыш'],
-        self::DANCE_MOVEMENTS =>  ['рухі танца'],
+        self::MELODY => ['найгрыш'],
+        self::DANCE_MOVEMENTS => ['рухі танца'],
         self::SONGS => [
             'лірычныя песні', 'балады', 'савецкая песня', 'жартоўная песня', 'раманс', 'песні суседзяў',
             'касецкая песня (сенакосная)', 'восеньская песня', 'талака і талочныя песні', 'аўтарскія песні',
         ],
         self::POEMS => ['народныя вершы'],
-        self::CEREMONY =>  ['абрад'],
+        self::CEREMONY => ['абрад'],
         self::GAME => ['гульні'],
         self::STORY => [
             'размова', 'звычаі', 'апісанні розныя', 'народная проза', 'рэлігійная паэзія', 'сатырычныя',
             'народная драма', 'легенды', 'легенда', 'жарты', 'фальклорная проза', 'страшылкі', 'байкі',
             'анекдот',
         ],
-        self::ABOUT_DANCES =>  ['згадванне пра танцы'],
+        self::ABOUT_DANCES => ['згадванне пра танцы'],
         self::PAREMIA => [
             'прыкметы', 'праклёны', 'вітання', 'афарызмы', 'прымаўкі', 'выслоўі', 'прыгаворы',
             'пажаданні', 'каламбуры', 'тосты', 'лічылкі', 'прыказкі', 'забаўлянкі', 'дражнілкі',
@@ -318,7 +318,6 @@ class CategoryType
         return $types;
     }
 
-
     public static function getSingleNames(): array
     {
         return array_map(function ($type) {
@@ -376,6 +375,7 @@ class CategoryType
 
         return null;
     }
+
     public static function findId(string $text, string $textNext, bool $isAll = true): ?int
     {
         $text = mb_strtolower($text);
@@ -412,7 +412,7 @@ class CategoryType
             if (!$isAll && !in_array($key, [self::ABOUT_RECORD, self::ABOUT_INFORMANT, self::ABOUT_OTHER_INFORMANTS])) {
                 continue;
             }
-            if (false !== mb_strstr($text, $name) && $key !== self::FAIRY_TALE) {
+            if (false !== mb_strstr($text, $name) && self::FAIRY_TALE !== $key) {
                 if (
                     empty(preg_grep('/(' . $name . '([а-я]|і|ў)|([а-я]|і|ў)' . $name . ')/u', [$text]))
                     && empty(preg_grep('/( на ' . $name . ')|(пра ' . $name . ')/u', [$text])) // прапускаць, напрыклад, "на танец ..."
@@ -512,19 +512,19 @@ class CategoryType
     {
         $tag = mb_strtolower($tag);
 
-        return array_find_key(self::TYPES_BY_TAGS, fn($tags) => in_array($tag, $tags, true));
+        return array_find_key(self::TYPES_BY_TAGS, fn ($tags) => in_array($tag, $tags, true));
     }
 
     public static function detectCategory(string $content, ?string $notes = null, ?int $default = null): ?int
     {
         $category = self::findIdByVariants($content);
-        if ($category === null && !empty($notes)) {
+        if (null === $category && !empty($notes)) {
             $category = self::findIdByVariants($notes);
         }
-        if ($category === null) {
+        if (null === $category) {
             $category = self::findId($content, '');
         }
-        if ($category === null && !empty($notes)) {
+        if (null === $category && !empty($notes)) {
             $category = self::findId($notes, '');
         }
 
@@ -538,7 +538,7 @@ class CategoryType
             if (null === $name) {
                 continue;
             }
-            if (mb_strpos($content, $name) !== false) {
+            if (false !== mb_strpos($content, $name)) {
                 if (null !== $category && $category !== $key) {
                     return null;
                 }

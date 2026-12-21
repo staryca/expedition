@@ -68,7 +68,7 @@ readonly class GeoMapManager
             }
         }
 
-        $isPreview = count($geoMapData->points) === 1 && $expedition->getGeoPoint();
+        $isPreview = 1 === count($geoMapData->points) && $expedition->getGeoPoint();
         if ($isPreview) {
             $places = $this->geoPointRepository->findNotFarFromPoint($expedition->getGeoPoint());
             foreach ($places as $place) {
@@ -196,7 +196,7 @@ readonly class GeoMapManager
                         'part/geo_map/report.html.twig',
                         ['report' => $otherReport, 'expedition' => $report->getExpedition()]
                     );
-                    $type = $report->getExpedition()?->getId() === $otherReport->getExpedition()?->getId()
+                    $type = $report->getExpedition()->getId() === $otherReport->getExpedition()->getId()
                         ? GeoMapDto::TYPE_REPORT
                         : GeoMapDto::TYPE_COMMENT;
                     $geoMapData->addLatLon($latLon, $popup, $type);
@@ -248,7 +248,7 @@ readonly class GeoMapManager
             }
         }
 
-        $isPreview = count($geoMapData->points) === 1;
+        $isPreview = 1 === count($geoMapData->points);
         if ($isPreview) {
             $places = $this->geoPointRepository->findNotFarFromPoint($geoPoint, LocationService::POINT_NEAR);
             foreach ($places as $place) {

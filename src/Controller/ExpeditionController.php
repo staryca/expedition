@@ -104,7 +104,7 @@ class ExpeditionController extends AbstractController
     #[Route('/expedition/{id}/report', name: 'expedition_report', methods: ['GET'])]
     public function report(int $id): Response
     {
-        ini_set("memory_limit", "2G");
+        ini_set('memory_limit', '2G');
 
         /** @var Expedition|null $expedition */
         $expedition = $this->expeditionRepository->find($id);

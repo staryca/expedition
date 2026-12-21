@@ -98,7 +98,7 @@ class File
 
     public function isVirtualContent(): bool
     {
-        return $this->type === FileType::TYPE_VIRTUAL_CONTENT_LIST;
+        return FileType::TYPE_VIRTUAL_CONTENT_LIST === $this->type;
     }
 
     public function setType(int $type): static

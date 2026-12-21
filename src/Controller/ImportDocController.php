@@ -17,7 +17,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class ImportDocController extends AbstractController
 {
-    private const EXPEDITION_ID = 321;
+    private const int EXPEDITION_ID = 321;
 
     public function __construct(
         private readonly DocParser $parser,

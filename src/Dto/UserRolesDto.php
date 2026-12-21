@@ -9,7 +9,7 @@ use App\Entity\User;
 class UserRolesDto
 {
     public ?User $user = null;
-    /** @var array<string> $roles */
+    /** @var array<string> */
     public array $roles = [];
 
     public function getHash(): string

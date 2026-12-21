@@ -53,7 +53,6 @@ class GenderType
         'Пятра' => 'Пётр',
         'Паўла' => 'Павел',
         'Ольгі' => 'Вольга',
-
     ];
 
     public const array REPLACE_RIGHT_PARTS = [
@@ -124,6 +123,7 @@ class GenderType
         'Ірына' => ['Арына', 'Арыша', 'Арышка', 'Іріна'],
         'Іна' => [],
         'Ірэна' => [],
+        'Ія' => [],
         'Караліна' => ['Каруся', 'Карута'],
         'Кацярына' => ['Кася', 'Каця', 'Екацерына'],
         'Крысціна' => ['Хрысціна', 'Крысця', 'Крыстуся', 'Крыста'],
@@ -451,7 +451,7 @@ class GenderType
     {
         $key = array_search($type, self::TYPES, true);
 
-        return $key !== false ? $key : self::UNKNOWN;
+        return false !== $key ? $key : self::UNKNOWN;
     }
 
     public static function getNotUniqueNames(): array
@@ -530,7 +530,7 @@ class GenderType
     {
         $right3 = mb_substr($name, -3);
 
-        return $right3 === 'віч';
+        return 'віч' === $right3;
     }
 
     public static function isMaleMiddle(string $name): bool
@@ -551,7 +551,7 @@ class GenderType
     public static function isShortMiddle(string $name): bool
     {
         $last = mb_substr($name, -1);
-        if ($last !== '.' && mb_strlen($name) > 3) {
+        if ('.' !== $last && mb_strlen($name) > 3) {
             return false;
         }
 
@@ -595,14 +595,14 @@ class GenderType
                 $isThis = $isThis || $isOther;
             }
             if ($isThis) {
-                if ($result !== null || $gender === self::MALE) {
+                if (null !== $result || self::MALE === $gender) {
                     return $name;
                 }
                 $result = $nameDetected;
             }
         }
 
-        if ($gender === self::FEMALE && null !== $result) {
+        if (self::FEMALE === $gender && null !== $result) {
             return $result;
         }
 
@@ -617,7 +617,7 @@ class GenderType
                 $isThis = $isThis || $isOther;
             }
             if ($isThis) {
-                if ($result !== null || $gender === self::FEMALE) {
+                if (null !== $result || self::FEMALE === $gender) {
                     return $name;
                 }
                 $result = $nameDetected;

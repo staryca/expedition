@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 
 class NamesTest extends TestCase
 {
-    private readonly PersonService $personService;
+    private PersonService $personService;
 
     public function setUp(): void
     {

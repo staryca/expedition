@@ -45,7 +45,7 @@ class ImportKoboController extends AbstractController
         $data['warn_report_block_no_type'] = [];
         $data['error_new_users_maybe_fix_in_excel'] = [];
         foreach ($reports as $report) {
-            if ($report->place !== null) {
+            if (null !== $report->place) {
                 $data['not_detected_locations'][] = $report->place;
             }
             if (!empty($report->users)) {

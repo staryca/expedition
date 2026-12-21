@@ -14,21 +14,19 @@ use App\Service\LocationService;
 use App\Service\PersonService;
 use App\Service\UserService;
 use Doctrine\ORM\EntityManager;
-use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 class KoboParserTest extends TestCase
 {
-    private readonly KoboParser $koboParser;
-    private readonly GeoPointRepository $geoPointRepository;
+    private KoboParser $koboParser;
 
     public function setUp(): void
     {
         parent::setUp();
 
-        $this->geoPointRepository = $this->createMock(GeoPointRepository::class);
+        $geoPointRepository = $this->createMock(GeoPointRepository::class);
 
-        $locationService = new LocationService($this->geoPointRepository);
+        $locationService = new LocationService($geoPointRepository);
         $personService = new PersonService();
         $userService = new UserService(
             $this->createMock(UserRepository::class),

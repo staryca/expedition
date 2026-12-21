@@ -15,8 +15,8 @@ use PHPUnit\Framework\TestCase;
 
 class BsuParserTest extends TestCase
 {
-    private readonly GeoPointRepository|MockObject $geoPointRepository;
-    private readonly BsuParser $bsuParser;
+    private GeoPointRepository|MockObject $geoPointRepository;
+    private BsuParser $bsuParser;
 
     public function setUp(): void
     {

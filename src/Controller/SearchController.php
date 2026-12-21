@@ -25,7 +25,7 @@ class SearchController extends AbstractController
     public function search(Request $request): Response
     {
         set_time_limit(120);
-        ini_set("memory_limit", "512M");
+        ini_set('memory_limit', '512M');
 
         $reportBlocks = null;
         $query = $request->query->get('q');
@@ -46,7 +46,7 @@ class SearchController extends AbstractController
     public function searchIndex(): Response
     {
         set_time_limit(2600);
-        ini_set("memory_limit", "16G");
+        ini_set('memory_limit', '16G');
 
         $data = [];
 
@@ -54,7 +54,7 @@ class SearchController extends AbstractController
         foreach ($this->reportBlockRepository->findNotIndexed() as $block) {
             $this->searchHandler->generateSearchForBlock($block);
             $data['ids'][] = $block->getId();
-            $blocks++;
+            ++$blocks;
         }
         $data['blocks'] = $blocks;
 

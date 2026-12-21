@@ -18,3 +18,6 @@ Application for importing, viewing and changing of the expedition data.
 
 ## Run messengers
 - For IMEF-data run `bin/console messenger:consume imef -vv`
+
+## Create belarusian dictionary
+See https://github.com/staryca/dict_be

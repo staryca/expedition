@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
 
 class GetDuplicates extends TestCase
 {
-    private readonly PersonService $personService;
+    private PersonService $personService;
 
     public function setUp(): void
     {

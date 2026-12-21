@@ -28,10 +28,10 @@ class FileType
     ];
 
     public const array TYPES_BSU_CONVERTER = [
-        "MP3" => self::TYPE_AUDIO,
-        "JPEG" => self::TYPE_SCAN_ANY,
-        "Microsoft Word" => self::TYPE_WORD,
-        "Microsoft Word XML" => self::TYPE_XML,
+        'MP3' => self::TYPE_AUDIO,
+        'JPEG' => self::TYPE_SCAN_ANY,
+        'Microsoft Word' => self::TYPE_WORD,
+        'Microsoft Word XML' => self::TYPE_XML,
     ];
 
     public static function getTypeByMime(string $mimeContentType): ?int
@@ -40,6 +40,6 @@ class FileType
 
         $type = array_search($mimeType, self::MIME_TYPES);
 
-        return $type === false ? null : $type;
+        return false === $type ? null : $type;
     }
 }

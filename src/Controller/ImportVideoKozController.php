@@ -43,7 +43,7 @@ class ImportVideoKozController extends AbstractController
 {
     private const int EXPEDITION_ID = 9; // 9
     private const int USER_ID = 6; // 6 - Kozenka
-    private const string FILENAME = '../var/data/video_koz/br-01.csv';
+    private const string FILENAME = '../var/data/video_koz/vit.csv';
 
     public function __construct(
         private readonly VideoKozHandler $videoKozHandler,
@@ -81,7 +81,7 @@ class ImportVideoKozController extends AbstractController
 
         foreach ($files as $file) {
             foreach ($file->videoItems as $videoItem) {
-                if ($videoItem->category === null) {
+                if (null === $videoItem->category) {
                     $data['errors_type'][] = $videoItem;
                 }
                 if (null === $videoItem->geoPoint) {
@@ -109,7 +109,7 @@ class ImportVideoKozController extends AbstractController
 
         $data['errors_gender'] = [];
         foreach ($informants as $informant) {
-            if ($informant->gender === GenderType::UNKNOWN) {
+            if (GenderType::UNKNOWN === $informant->gender) {
                 $data['errors_gender'][] = $informant;
             }
         }
@@ -131,7 +131,7 @@ class ImportVideoKozController extends AbstractController
         $data['errors_dance'] = [];
         foreach ($files as $file) {
             foreach ($file->markers as $marker) {
-                if ($marker->category === CategoryType::DANCE && empty($marker->dance)) {
+                if (CategoryType::DANCE === $marker->category && empty($marker->dance)) {
                     $data['errors_dance'][] = $marker;
                 }
             }
@@ -212,7 +212,7 @@ class ImportVideoKozController extends AbstractController
         $markers = $this->fileMarkerRepository->getMarkersWithFullObjects($expedition, [FileMarkerAdditional::STATUS_UPDATED => false]);
         $result = ['message' => 'ok', 'all' => 0, 'videos' => 0, 'no_found' => 0, 'updated' => 0, 'items' => []];
         foreach ($markers as $fileMarker) {
-            $result['all']++;
+            ++$result['all'];
             $videoId = $fileMarker->getAdditionalYoutube();
             if (empty($videoId)) {
                 continue;
@@ -227,15 +227,15 @@ class ImportVideoKozController extends AbstractController
 
             if (is_string($response) || null === $response) {
                 if (str_contains($response, 'No videos found.')) {
-                    $result['no_found']++;
+                    ++$result['no_found'];
                 } else {
                     $result['message'] = $response;
                     break;
                 }
             } else {
-                $result['updated']++;
+                ++$result['updated'];
             }
-            $result['videos']++;
+            ++$result['videos'];
             $result['items'][$videoId] = $response;
         }
 
@@ -263,15 +263,15 @@ class ImportVideoKozController extends AbstractController
                     break;
                 }
 
-                $result['videos']++;
+                ++$result['videos'];
                 if (is_string($response)) {
-                    $result['no_found']++;
+                    ++$result['no_found'];
                 } elseif (null !== $response) {
-                    $result['showed']++;
+                    ++$result['showed'];
                 }
                 $result['items'][$videoId] = $response;
             }
-            $result['all']++;
+            ++$result['all'];
         }
 
         $this->entityManager->flush();
@@ -347,9 +347,8 @@ class ImportVideoKozController extends AbstractController
         ]);
     }
 
-
-    #[Route('/import/video_koz/sheduled/video/{id}', name: 'app_import_video_koz_sheduled_item')]
-    public function sheduledItem(int $id): Response
+    #[Route('/import/video_koz/scheduled/video/{id}', name: 'app_import_video_koz_scheduled_item')]
+    public function scheduledItem(int $id): Response
     {
         /** @var FileMarker|null $fileMarker */
         $fileMarker = $this->fileMarkerRepository->find($id);
@@ -489,13 +488,13 @@ class ImportVideoKozController extends AbstractController
             foreach ($markers as $marker) {
                 $additional = $marker->getAdditional();
                 $danceType = $marker->getAdditionalPack();
-                if (!empty($danceType) && $category === CategoryType::DANCE) {
+                if (!empty($danceType) && CategoryType::DANCE === $category) {
                     $counts[$danceType] = isset($counts[$danceType]) ? $counts[$danceType] + 1 : 1;
                 }
 
                 $children = $additional[FileMarkerAdditional::SOURCE] ?? null;
                 if (Artist::isChildren($children)) {
-                    $countsChildren++;
+                    ++$countsChildren;
                 }
             }
         }
@@ -504,7 +503,7 @@ class ImportVideoKozController extends AbstractController
         foreach ($packs as $pack) {
             /** @var Pack $pack */
             $count = $counts[$pack->getName()] ?? 0;
-            if ($count === 0) {
+            if (0 === $count) {
                 continue;
             }
 
@@ -533,7 +532,7 @@ class ImportVideoKozController extends AbstractController
         $counts = [];
         $showns = [];
         foreach ($expedition->getReports() as $report) {
-            if ($report->getGeoPoint() === null || empty($report->getGeoPoint()->getDistrict())) {
+            if (null === $report->getGeoPoint() || empty($report->getGeoPoint()->getDistrict())) {
                 continue;
             }
 
@@ -544,7 +543,7 @@ class ImportVideoKozController extends AbstractController
                 $count += $block->getFileMarkers()->count();
                 foreach ($block->getFileMarkers() as $fileMarker) {
                     if ($fileMarker->getPublishDate()?->isPast()) {
-                        $shown++;
+                        ++$shown;
                     }
                 }
             }
@@ -555,7 +554,7 @@ class ImportVideoKozController extends AbstractController
         $districts = $this->districtRepository->findAll();
         foreach ($districts as $district) {
             /** @var District $district */
-            if ($district->getPlaylist() === null && !isset($counts[$district->getName()])) {
+            if (null === $district->getPlaylist() && !isset($counts[$district->getName()])) {
                 continue;
             }
 
@@ -909,7 +908,7 @@ class ImportVideoKozController extends AbstractController
             foreach ($report->getBlocks() as $block) {
                 $markers = [
                     ...$markers,
-                    ...$block->getFileMarkers()
+                    ...$block->getFileMarkers(),
                 ];
             }
         }

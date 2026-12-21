@@ -65,7 +65,7 @@ class ImefParser
                 $dto->folder = $folder;
 
                 $date = TextHelper::cleanManySpaces($columns->eq(0)->text());
-                if ($date === 'Год') {
+                if ('Год' === $date) {
                     return;
                 }
                 if (($pos = mb_strpos($date, '-')) !== false) { // 10-20 mmm YYYY
@@ -90,7 +90,7 @@ class ImefParser
                         $year = (int) $parts[1];
                         $dto->date = Carbon::createFromDate($year, $month, $day);
                     }
-                } elseif (mb_strlen($date) > 5 && $date[4] === '.') {
+                } elseif (mb_strlen($date) > 5 && '.' === $date[4]) {
                     // Y.m.d or Y.d.m
                     $parts = explode('.', $date);
                     if (count($parts) > 2) {
@@ -128,14 +128,14 @@ class ImefParser
                 $place = $columns->eq(2)->text();
                 $place = str_replace(' - ', ' ' . LocationService::DISTRICT . ', ', $place);
                 $location = $this->locationService->detectLocationByFullPlace($place);
-                if ($location !== null) {
+                if (null !== $location) {
                     $dto->geoPoint = $location;
                 } else {
                     $dto->place = $place;
                 }
 
                 $informants = $columns->eq(3)->text();
-                $informants = str_replace(['|','(',')'], ['; ','',''], $informants);
+                $informants = str_replace(['|', '(', ')'], ['; ', '', ''], $informants);
                 $dto->informants = $this->personService->getInformants(
                     $informants,
                     '',
@@ -156,7 +156,7 @@ class ImefParser
 
                 foreach (array_reverse($dto->tags) as $tag) {
                     $category = CategoryType::getCategoryByTags($tag);
-                    if ($category !== null) {
+                    if (null !== $category) {
                         break;
                     }
                 }

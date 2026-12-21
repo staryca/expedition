@@ -1,21 +1,22 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Entity\Musician;
 
 use App\Entity\Additional\Musician;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class IsMusicianTest extends TestCase
 {
-    /**
-     * @dataProvider dataProviderIsMusician
-     */
+    #[DataProvider('dataProviderIsMusician')]
     public function testIsMusician(string $text, bool $isMusician): void
     {
         self::assertEquals($isMusician, Musician::isMusician($text));
     }
 
-    private function dataProviderIsMusician(): array
+    public static function dataProviderIsMusician(): array
     {
         return [
             [' ', false],

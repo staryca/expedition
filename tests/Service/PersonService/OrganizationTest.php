@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
 
 class OrganizationTest extends TestCase
 {
-    private readonly PersonService $personService;
+    private PersonService $personService;
 
     public function setUp(): void
     {

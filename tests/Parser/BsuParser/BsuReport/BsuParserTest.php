@@ -10,12 +10,11 @@ use App\Parser\BsuParser;
 use App\Repository\GeoPointRepository;
 use App\Service\LocationService;
 use App\Service\PersonService;
-use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 class BsuParserTest extends TestCase
 {
-    private readonly BsuParser $bsuParser;
+    private BsuParser $bsuParser;
 
     public function setUp(): void
     {

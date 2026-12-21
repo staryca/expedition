@@ -24,7 +24,7 @@ class UserRepository extends ServiceEntityRepository
     {
         $result = $this->createQueryBuilder('u')
             ->where('u.lastName = :val')
-            ->orWhere("u.nicks LIKE :nick")
+            ->orWhere('u.nicks LIKE :nick')
             ->setParameter('val', $value)
             ->setParameter('nick', '%' . $value . '%')
             ->getQuery()

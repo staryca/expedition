@@ -101,7 +101,7 @@ class Report
     public function getTextDateAction(): string
     {
         return !$this->dateAction ? '' :
-            ($this->dateAction->format('d.m') === '01.01'
+            ('01.01' === $this->dateAction->format('d.m')
                 ? $this->dateAction->format('Y г.')
                 : $this->dateAction->format('d.m.Y')
             );
@@ -109,7 +109,7 @@ class Report
 
     public function getDateActionYear(): ?int
     {
-        return !$this->dateAction ? null : (int)$this->dateAction->format('Y');
+        return !$this->dateAction ? null : (int) $this->dateAction->format('Y');
     }
 
     public function setDateAction(\DateTimeInterface $dateAction): static
@@ -178,7 +178,7 @@ class Report
 
     public function getGeoPlace(bool $withSubdistrict = true): ?string
     {
-        if ($this->geoPoint !== null) {
+        if (null !== $this->geoPoint) {
             $place = $this->geoPoint->getLongBeName();
             if (!empty($this->geoPoint->getDistrict())) {
                 $place .= ', ' . $this->geoPoint->getDistrict();
@@ -193,10 +193,9 @@ class Report
         return $this->geoNotes;
     }
 
-
     public function getMiddleGeoPlace(bool $withSubdistrict = true): ?string
     {
-        if ($this->geoPoint !== null) {
+        if (null !== $this->geoPoint) {
             $place = $this->geoPoint->getMiddleBeName();
             if ($withSubdistrict && !empty($this->geoPoint->getSubdistrict())) {
                 $place .= ', ' . $this->geoPoint->getShortSubdistrict();
@@ -213,7 +212,7 @@ class Report
 
     public function getShortGeoPlace(bool $withPrefix = false): ?string
     {
-        if ($this->geoPoint !== null) {
+        if (null !== $this->geoPoint) {
             return $withPrefix ? $this->geoPoint->getMiddleBeName() : $this->geoPoint->getName();
         }
 
@@ -414,14 +413,14 @@ class Report
 
         foreach ($this->tasks as $task) {
             if (null === $status || $task->getStatus() === $status) {
-                $amount++;
+                ++$amount;
             }
         }
 
         foreach ($this->blocks as $block) {
             foreach ($block->getTasks() as $task) {
                 if (null === $status || $task->getStatus() === $status) {
-                    $amount++;
+                    ++$amount;
                 }
             }
         }

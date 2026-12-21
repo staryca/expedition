@@ -41,6 +41,7 @@ class GoogleUserProvider implements UserProviderInterface, OAuthAwareUserProvide
         $this->class = $class;
         $this->properties = array_merge($this->properties, $properties);
     }
+
     public function refreshUser(UserInterface $user): UserInterface
     {
         $accessor = PropertyAccess::createPropertyAccessor();
@@ -116,7 +117,7 @@ class GoogleUserProvider implements UserProviderInterface, OAuthAwareUserProvide
             'lastName' => $response->getLastName(),
         ]);
 
-        $email = method_exists($response, 'getEmail') ? $response->getEmail() : $response->getUsername();
+        $email = $response->getEmail();
         if (null === $user = $this->findUser([$this->properties['email'] => $email])) {
             $user = $this->createUser($response);
             // throw $this->createUserNotFoundException($email, \sprintf("User '%s' not found.", $email));

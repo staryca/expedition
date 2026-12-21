@@ -18,16 +18,13 @@ use App\Service\DanceService;
 use App\Service\LocationService;
 use League\Csv\Exception;
 use League\Csv\InvalidArgument;
-use League\Csv\Reader;
 
-readonly class VopisNazinaParser
+class VopisNazinaParser extends BaseParser
 {
-    private const string USER_NAZINA = 'Назіна';
-
     public function __construct(
-        private LocationService $locationService,
-        private CategoryService $categoryService,
-        private DanceService $danceService,
+        private readonly LocationService $locationService,
+        private readonly CategoryService $categoryService,
+        private readonly DanceService $danceService,
     ) {
     }
 
@@ -64,10 +61,7 @@ readonly class VopisNazinaParser
         $isPrevFile = false;
         $dateSubject = null;
 
-        $csv = Reader::fromString($content);
-        $csv->setDelimiter(';');
-        $csv->setEnclosure('"');
-        $csv->setHeaderOffset(0);
+        $csv = $this->getCsvReader($content);
         $header = $csv->getHeader();
         foreach ($csv->getRecords($header) as $key => $record) {
             $nameSubject = trim($record[VopisNazinaColumns::SUBJECT]);
@@ -75,7 +69,7 @@ readonly class VopisNazinaParser
             $title = trim($record[VopisNazinaColumns::TITLE]);
             $sideNotes = TextHelper::replaceLetters($record[VopisNazinaColumns::NOTES]);
             $informants = trim($record[VopisNazinaColumns::INFORMANTS]);
-            if ($nameSubject === '' && $title === '' && $side === '' && $sideNotes === '' && $informants === '') {
+            if ('' === $nameSubject && '' === $title && '' === $side && '' === $sideNotes && '' === $informants) {
                 continue;
             }
 
@@ -85,7 +79,7 @@ readonly class VopisNazinaParser
 
             if (
                 $keySubject < 0
-                || ($title === '' && $notes === '')
+                || ('' === $title && '' === $notes)
             ) {
                 $date = DateHelper::getYear($dateText);
                 if (empty($date) && !empty($nameSubject)) {
@@ -120,7 +114,7 @@ readonly class VopisNazinaParser
                         ));
                     }
                     if (!$isPrevFile) {
-                        $keyFile++;
+                        ++$keyFile;
                         $name = TextHelper::replaceLetters($side);
                         $subjects[$keySubject]->files[$keyFile] = new FileDto($name);
                         $subjects[$keySubject]->files[$keyFile]->type = FileType::TYPE_AUDIO;
@@ -133,7 +127,7 @@ readonly class VopisNazinaParser
                     }
                 } elseif (!$isPrevSubject) {
                     if ($keySubject < 0 || $subjects[$keySubject]->name !== $nameSubject) {
-                        $keySubject++;
+                        ++$keySubject;
                         $subjects[$keySubject] = new SubjectDto();
                         $subjects[$keySubject]->type = SubjectType::TYPE_AUDIO;
                         $subjects[$keySubject]->name = $nameSubject;
@@ -173,7 +167,7 @@ readonly class VopisNazinaParser
                     ));
                 }
                 if (!isset($subjects[$keySubject]->files[$keyFile])) {
-                    $keyFile++;
+                    ++$keyFile;
                     $subjects[$keySubject]->files[$keyFile] = new FileDto('-');
                     $subjects[$keySubject]->files[$keyFile]->type = FileType::TYPE_AUDIO;
                 }
@@ -190,7 +184,7 @@ readonly class VopisNazinaParser
                 $title = TextHelper::removeFirstNumbers($title);
 
                 $category = $this->categoryService->detectCategory($title, $notes) ?? CategoryType::OTHER;
-                $marker->category = $category !== CategoryType::OTHER ? $category : CategoryType::STORY;
+                $marker->category = CategoryType::OTHER !== $category ? $category : CategoryType::STORY;
                 if (!CategoryType::isSystemType($category)) {
                     $marker->name = $title;
                     $marker->notes = $notes;

@@ -35,17 +35,17 @@ class PersonService
             $name = str_contains($name2, 'працяг ') ? $name1 : $name;
         }
         [$name1, $name2] = TextHelper::getNames($name);
-        $name = trim($name1) === '' ? $name2 : $name;
+        $name = '' === trim($name1) ? $name2 : $name;
 
         $pos = mb_strpos($name, ':');
         $posBlock = mb_strpos($name, ';');
-        if ($pos !== false && (false === $posBlock || $posBlock > $pos)) {
+        if (false !== $pos && (false === $posBlock || $posBlock > $pos)) {
             $text = trim(mb_substr($name, 0, $pos));
             $persons = trim(mb_substr($name, $pos + 1));
 
             // A, b, C, d. Word: E, f, G, h => (A, b, C, d) + (E, f, G, h)(Word)
             $posSpace = mb_strrpos($text, ' ');
-            $char = $posSpace !== false ? mb_substr($text, $posSpace - 1, 1) : null;
+            $char = false !== $posSpace ? mb_substr($text, $posSpace - 1, 1) : null;
             if (in_array($char, ['.', ';'])) {
                 $textFirst = trim(mb_substr($text, 0, $posSpace));
                 $word = mb_substr($text, $posSpace + 1);
@@ -57,6 +57,7 @@ class PersonService
                         $this->getInformants($persons, mb_strtolower($word))
                     );
                     $dto->name = '';
+
                     return;
                 }
             }
@@ -126,10 +127,10 @@ class PersonService
             $informant = null;
             [$person, $notes] = TextHelper::getNotes($text);
             $parts = explode(' ', trim($person));
-            if (count($parts) === 2) {
+            if (2 === count($parts)) {
                 $nameGenderDto = new NameGenderDto($person);
                 $this->fixNameAndGender($nameGenderDto);
-                if ($nameGenderDto->gender !== GenderType::UNKNOWN) {
+                if (GenderType::UNKNOWN !== $nameGenderDto->gender) {
                     $informant = new InformantDto();
                     $informant->setNameAndGender($nameGenderDto);
                     $informant->addNotes($notes);
@@ -176,6 +177,7 @@ class PersonService
                 if ($this->isSameNames($informant->name, $newInformant->name)) {
                     $informant->name = $this->getFullName($informant->name, $newInformant->name);
                     $informant->mergeInformant($newInformant);
+
                     return;
                 }
             }
@@ -218,14 +220,14 @@ class PersonService
             $isName = TextHelper::isNameWithBrackets($part) || $isShortNames;
             if (!$isName) {
                 $partU = TextHelper::lettersToUpper($part);
-                if (GenderType::getGender($partU) !== GenderType::UNKNOWN) {
+                if (GenderType::UNKNOWN !== GenderType::getGender($partU)) {
                     $part = $partU;
                     $isName = true;
                 }
             }
             if (!$informant && $isName) {
                 $last = mb_substr($part, -1);
-                $hasShortNames = $hasShortNames || (mb_strlen($part) === 2 && $last === '.');
+                $hasShortNames = $hasShortNames || (2 === mb_strlen($part) && '.' === $last);
                 if (!$isShortNames && mb_strlen($part) > 2 && in_array($last, [',', ':', '.', ';', '-']) && !GenderType::isShortMiddle($part)) {
                     if (count($partsName) >= 2) {
                         $part = mb_substr($part, 0, -1);
@@ -244,7 +246,7 @@ class PersonService
                 if (count($partsName) >= $amount) {
                     $dto = new NameGenderDto(implode(' ', $partsName));
                     $this->fixNameAndGender($dto);
-                    if (!$hasOnlyTwoNames || $dto->gender !== GenderType::UNKNOWN) {
+                    if (!$hasOnlyTwoNames || GenderType::UNKNOWN !== $dto->gender) {
                         $informant = new InformantDto();
                         $informant->setNameAndGender($dto);
                     }
@@ -262,7 +264,7 @@ class PersonService
         if (!$informant && count($partsName) >= $amount) {
             $dto = new NameGenderDto(implode(' ', $partsName));
             $this->fixNameAndGender($dto);
-            if (!$hasOnlyTwoNames || $dto->gender !== GenderType::UNKNOWN || ($hasShortNames && empty($partsNote))) {
+            if (!$hasOnlyTwoNames || GenderType::UNKNOWN !== $dto->gender || ($hasShortNames && empty($partsNote))) {
                 $informant = new InformantDto();
                 $informant->setNameAndGender($dto);
             }
@@ -277,14 +279,14 @@ class PersonService
             $parts = [];
             foreach ($partsNote as $part) {
                 [$note, $name2] = TextHelper::getNames($part);
-                if ($name2 !== '') {
+                if ('' !== $name2) {
                     $informant->name .= ' [' . $name2 . ']';
                 }
                 [$note1, $note2] = TextHelper::getNotes($note);
-                if ($note1 !== '') {
+                if ('' !== $note1) {
                     $parts[] = $note1;
                 }
-                if ($note2 !== '') {
+                if ('' !== $note2) {
                     $parts[] = $note2;
                 }
             }
@@ -314,8 +316,8 @@ class PersonService
         }
 
         $name = str_replace(
-            array('студэнты', 'студэнткі', 'студэнтка', 'студэнт', 'студ.', 'Студэнты', 'збіральнік' , '-'),
-            array(''),
+            ['студэнты', 'студэнткі', 'студэнтка', 'студэнт', 'студ.', 'Студэнты', 'збіральнік', '-'],
+            [''],
             $name
         );
         $name = trim($name);
@@ -323,13 +325,13 @@ class PersonService
         $name = $this->templateName($name);
 
         // Aaaa i Bbbb -> Aaaa Bbbb
-        $name = str_replace([' і ',' и '], ' ', $name);
+        $name = str_replace([' і ', ' и '], ' ', $name);
 
         // Type of parts
         $type = '';
         $parts = explode(' ', $name);
         foreach ($parts as $part) {
-            if (mb_strlen($part) === 1) {
+            if (1 === mb_strlen($part)) {
                 $part .= '.';
             }
             if (str_contains($part, '.')) {
@@ -341,13 +343,13 @@ class PersonService
 
         // Detect student's names
         $names = [];
-        if (strlen($type) === 1) {
+        if (1 === strlen($type)) {
             $names[] = $name;
         }
-        if ($type === 'LS' || $type === 'LL') {
+        if ('LS' === $type || 'LL' === $type) {
             $names[] = implode(' ', $parts);
         }
-        if ($type === 'LSL') {
+        if ('LSL' === $type) {
             $part2last = mb_substr($parts[2], -3);
             if (in_array($part2last, ['віч', 'вна'])) {
                 $names[] = $parts[0] . ' ' . $parts[1] . ' ' . $parts[2];
@@ -356,42 +358,42 @@ class PersonService
                 $names[] = $parts[2];
             }
         }
-        if ($type === 'LLS') {
+        if ('LLS' === $type) {
             $names[] = $parts[0];
             $names[] = $parts[1] . ' ' . $parts[2];
         }
-        if ($type === 'LLL') {
+        if ('LLL' === $type) {
             $names[] = $parts[0] . ' ' . $parts[1] . ' ' . $parts[2];
         }
-        if ($type === 'LSLS' || $type === 'LLLL') {
+        if ('LSLS' === $type || 'LLLL' === $type) {
             $names[] = $parts[0] . ' ' . $parts[1];
             $names[] = $parts[2] . ' ' . $parts[3];
         }
-        if ($type === 'LLLLLL') {
+        if ('LLLLLL' === $type) {
             $names[] = $parts[0] . ' ' . $parts[1] . ' ' . $parts[2];
             $names[] = $parts[3] . ' ' . $parts[4] . ' ' . $parts[5];
         }
-        if ($type === 'LLSLS') {
+        if ('LLSLS' === $type) {
             $names[] = $parts[0];
             $names[] = $parts[1] . ' ' . $parts[2];
             $names[] = $parts[3] . ' ' . $parts[4];
         }
-        if ($type === 'LSLLS') {
+        if ('LSLLS' === $type) {
             $names[] = $parts[0] . ' ' . $parts[1];
             $names[] = $parts[2];
             $names[] = $parts[3] . ' ' . $parts[4];
         }
-        if ($type === 'LSLSL') {
+        if ('LSLSL' === $type) {
             $names[] = $parts[0] . ' ' . $parts[1];
             $names[] = $parts[2] . ' ' . $parts[3];
             $names[] = $parts[4];
         }
-        if ($type === 'LSLSLS') {
+        if ('LSLSLS' === $type) {
             $names[] = $parts[0] . ' ' . $parts[1];
             $names[] = $parts[2] . ' ' . $parts[3];
             $names[] = $parts[4] . ' ' . $parts[5];
         }
-        if ($type === 'LSLSLSLS') {
+        if ('LSLSLSLS' === $type) {
             $names[] = $parts[0] . ' ' . $parts[1];
             $names[] = $parts[2] . ' ' . $parts[3];
             $names[] = $parts[4] . ' ' . $parts[5];
@@ -458,14 +460,14 @@ class PersonService
     {
         // A. A. -> A.A.
         $pos = mb_strpos($name, '. ');
-        while ($pos > 0 && $pos < mb_strlen($name) - 3 && mb_substr($name, $pos + 3, 1) === '.') {
+        while ($pos > 0 && $pos < mb_strlen($name) - 3 && '.' === mb_substr($name, $pos + 3, 1)) {
             $name = mb_substr($name, 0, $pos + 1) . mb_substr($name, $pos + 2);
             $pos = mb_strpos($name, '.', $pos + 2);
         }
 
         // A.A -> A.A.
         if (
-            mb_substr($name, -1) !== '.'
+            '.' !== mb_substr($name, -1)
             && (
                 in_array(mb_substr($name, mb_strlen($name) - 2, 1), [' ', '.'], true)
                 || in_array(mb_substr($name, mb_strlen($name) - 3, 1), [' ', '.'], true)
@@ -476,7 +478,7 @@ class PersonService
 
         // 'A.A.text' => 'A.A. text'
         $pos = mb_strpos($name, '.');
-        while ($pos > 0 && $pos < mb_strlen($name) - 4 && mb_substr($name, $pos + 2, 1) === '.') {
+        while ($pos > 0 && $pos < mb_strlen($name) - 4 && '.' === mb_substr($name, $pos + 2, 1)) {
             $name = mb_substr($name, 0, $pos + 3) . ' ' . mb_substr($name, $pos + 3);
             $pos = mb_strpos($name, '.', $pos + 2);
         }
@@ -509,16 +511,16 @@ class PersonService
                 continue;
             }
             $keyA = array_search($partB, $partsA);
-            if ($keyA !== false) {
+            if (false !== $keyA) {
                 unset($partsA[$keyA], $partsB[$keyB]);
-                $amount++;
+                ++$amount;
             }
         }
-        if ($amount === 0) {
+        if (0 === $amount) {
             return false;
         }
         if (empty($partsA) && empty($partsB)) {
-            return ($amount > 1);
+            return $amount > 1;
         }
         if ($amount > 1 && (empty($partsA) || empty($partsB))) {
             return true;
@@ -534,11 +536,11 @@ class PersonService
         $partsB2 = $partsB[1] ?? '';
         $isOnlyLong1 = !str_contains($partsA[0], '.') && !str_contains($partsB[0], '.');
         $isOnlyLong2 =
-            $partsA2 !== '' && !str_contains($partsA2, '.') && $partsB2 !== '' && !str_contains($partsB2, '.');
+            '' !== $partsA2 && !str_contains($partsA2, '.') && '' !== $partsB2 && !str_contains($partsB2, '.');
         $variantsA =
-            $this->getNameVariants($partsA[0], $partsA2, $partsB2 !== '', $isOnlyLong1, $isOnlyLong2);
+            $this->getNameVariants($partsA[0], $partsA2, '' !== $partsB2, $isOnlyLong1, $isOnlyLong2);
         $variantsB =
-            $this->getNameVariants($partsB[0], $partsB2, $partsA2 !== '', $isOnlyLong1, $isOnlyLong2);
+            $this->getNameVariants($partsB[0], $partsB2, '' !== $partsA2, $isOnlyLong1, $isOnlyLong2);
         foreach ($variantsA as $variantA) {
             if (in_array($variantA, $variantsB, true)) {
                 return true;
@@ -620,7 +622,7 @@ class PersonService
                 continue;
             }
             $keyA = array_search($partB, $partsA);
-            if ($keyA !== false) {
+            if (false !== $keyA) {
                 unset($partsA[$keyA]);
                 $keysSkip[] = $keyB;
             }
@@ -635,11 +637,12 @@ class PersonService
             } else {
                 $name = $this->getLongTextForFullName($partB, $partsA[$keyA] ?? '');
                 $names[] = $name;
-                $keyA++;
+                ++$keyA;
             }
         }
 
         $result = preg_replace('!\s+!', ' ', implode(' ', $names));
+
         return $this->templateName($result);
     }
 
@@ -647,13 +650,13 @@ class PersonService
     {
         $longText = mb_strlen($name1) > mb_strlen($name2) ? $name1 : $name2;
 
-        return ($longText !== '' ? ' ' : '') . $longText;
+        return ('' !== $longText ? ' ' : '') . $longText;
     }
 
     /**
      * @param string $content
      * @param string $additionalNotes
-     * @param null $isMusician
+     * @param bool|null $isMusician
      * @param int|null $yearReport
      * @param string|null $separator
      * @return array<InformantDto>
@@ -661,7 +664,7 @@ class PersonService
     public function getInformants(
         string $content,
         string $additionalNotes = '',
-        $isMusician = null,
+        ?bool $isMusician = null,
         ?int $yearReport = null,
         ?string $separator = null,
     ): array {
@@ -686,7 +689,7 @@ class PersonService
 
         if (!$separator) {
             $separator = ';';
-        } elseif ($separator !== ';') {
+        } elseif (';' !== $separator) {
             $content = str_replace(';', ',', $content);
         }
 
@@ -710,7 +713,7 @@ class PersonService
                     !$isLocation
                     && ($this->isPersonName($text) || null !== $this->getPersonByFullName($text, $yearReport, true))
                 ) {
-                    if ($name !== '') {
+                    if ('' !== $name) {
                         if (TextHelper::isShortNames($text) && !str_contains($name, ' ')) { // Name, N.N.
                             $name .= ' ' . $text;
                             continue;
@@ -722,7 +725,7 @@ class PersonService
                     $name .= (empty($name) ? '' : ',') . $part;
                 }
             }
-            if ($name !== '') {
+            if ('' !== $name) {
                 $persons[] = $name;
             }
         }
@@ -734,7 +737,7 @@ class PersonService
             }
 
             $pos = mb_strpos($text, ',');
-            if ($pos !== false) {
+            if (false !== $pos) {
                 $name = trim(mb_substr($text, 0, $pos));
                 $text = mb_substr($text, $pos + 1);
             } else {
@@ -746,7 +749,7 @@ class PersonService
                 $len = mb_strlen($name);
                 if (
                     $len > 2
-                    && mb_substr($name, -1) === '.'
+                    && '.' === mb_substr($name, -1)
                     && !TextHelper::isName(mb_substr($name, $len - 2, 1))
                 ) {
                     $name = mb_substr($name, 0, -1);
@@ -765,11 +768,11 @@ class PersonService
             foreach ($parts as $key => $part) {
                 $part = preg_replace('!\s+!', ' ', $part);
                 $part = ltrim($part, " .\n\r\t\v\0");
-                if (mb_substr($part, -2) === ' .') {
+                if (' .' === mb_substr($part, -2)) {
                     $part = substr($part, 0, -2);
                 }
                 $part = trim($part, " ;-\t\n\r\0\x0B");
-                if ($part === '') {
+                if ('' === $part) {
                     unset($parts[$key]);
                 } else {
                     $parts[$key] = $part;
@@ -801,7 +804,7 @@ class PersonService
                 $infNotes[] = $additionalNotes;
             }
             foreach ($parts as $part) {
-                $part = rtrim($part, ")");
+                $part = rtrim($part, ')');
                 if (!empty($part)) {
                     $infNotes[] = $part;
                 }
@@ -857,34 +860,38 @@ class PersonService
                 $age = (int) $note;
                 if ($age > $years['min'] && $age < $years['max']) {
                     unset($notes[$key]);
-                    if (isset($notes[$key + 1]) && $notes[$key + 1] === 'н.') {
+                    if (isset($notes[$key + 1]) && 'н.' === $notes[$key + 1]) {
                         unset($notes[$key + 1]);
                     }
+
                     return new YearsDto($age);
                 }
                 if ($age > $ages['min'] && $age < $ages['max']) {
                     if ($yearReport) {
                         unset($notes[$key]);
+
                         return new YearsDto($yearReport - $age);
                     }
                     continue;
                 }
-                if ($key === 0) {
+                if (0 === $key) {
                     continue;
                 }
                 $age = (int) $notes[$key - 1];
                 if ($age > $years['min'] && $age < $years['max']) {
                     unset($notes[$key - 1], $notes[$key]);
-                    if (isset($notes[$key + 1]) && $notes[$key + 1] === 'н.') {
+                    if (isset($notes[$key + 1]) && 'н.' === $notes[$key + 1]) {
                         unset($notes[$key + 1]);
                     }
+
                     return new YearsDto($age);
                 }
                 if ($age > $ages['min'] && $age < $ages['max'] && null !== $yearReport) {
-                    if ($key >= 2 && $notes[$key - 2] === 'каля') {
+                    if ($key >= 2 && 'каля' === $notes[$key - 2]) {
                         unset($notes[$key - 2]);
                     }
                     unset($notes[$key - 1], $notes[$key]);
+
                     return new YearsDto($yearReport - $age);
                 }
                 if ($age > 0) {
@@ -897,12 +904,14 @@ class PersonService
                 $year = (int) $note;
                 if ($year > $years['min'] && $year < $years['max']) {
                     unset($notes[$key]);
+
                     return new YearsDto($year);
                 }
 
                 $year = (int) $notes[$key - 1];
                 if ($year > $years['min'] && $year < $years['max']) {
                     unset($notes[$key - 1], $notes[$key]);
+
                     return new YearsDto($year);
                 }
                 if ($year > 0) {
@@ -939,6 +948,7 @@ class PersonService
                 $date = Carbon::createFromFormat('d.m.Y', $note);
                 if ($date instanceof Carbon) {
                     unset($notes[$key]);
+
                     return $date;
                 }
             } catch (\Exception $e) {
@@ -952,11 +962,11 @@ class PersonService
     {
         $name = TextHelper::replaceLetters($name);
         $name = str_replace(
-            ['и', 'ау', 'еу', 'іу', 'ыу', 'оу', 'эу', 'ёу', 'ді', 'де', 'дя', 'дё', 'щ', 'И'
-                , 'овн', 'авн', 'евн', 'эвн', 'івн', 'ёвн', 'ывн', 'ті', 'те', 'тя', 'тё', '`', '’',
+            ['и', 'ау', 'еу', 'іу', 'ыу', 'оу', 'эу', 'ёу', 'ді', 'де', 'дя', 'дё', 'щ', 'И',
+                'овн', 'авн', 'евн', 'эвн', 'івн', 'ёвн', 'ывн', 'ті', 'те', 'тя', 'тё', '`', '’',
                 'овс', 'авс', 'евс', 'эвс', 'івс', 'ёвс', 'ывс'],
-            ['і', 'аў', 'еў', 'іў', 'ыў', 'оў', 'эў', 'ёў', 'дзі', 'дзе', 'дзя', 'дзё', 'шч', 'І'
-                , 'оўн', 'аўн', 'еўн', 'эўн', 'іўн', 'ёўн', 'ыўн', 'ці', 'це', 'ця', 'цё', '\'', '\'',
+            ['і', 'аў', 'еў', 'іў', 'ыў', 'оў', 'эў', 'ёў', 'дзі', 'дзе', 'дзя', 'дзё', 'шч', 'І',
+                'оўн', 'аўн', 'еўн', 'эўн', 'іўн', 'ёўн', 'ыўн', 'ці', 'це', 'ця', 'цё', '\'', '\'',
                 'оўс', 'аўс', 'еўс', 'эўс', 'іўс', 'ёўс', 'ыўс'],
             $name
         );
@@ -965,7 +975,6 @@ class PersonService
     }
 
     /**
-     * @param NameGenderDto $dto
      * @return array<string> All middle names of person
      */
     public function fixNameAndGender(NameGenderDto $dto): array
@@ -1055,7 +1064,7 @@ class PersonService
             } elseif (in_array($onlyName, GenderType::ANY_OTHERS, true)) {
                 $detectedGenders[$key] = GenderType::UNKNOWN;
                 $detectedTypes[$key] = self::NUM_FIRST;
-            } elseif (mb_substr($onlyName, 1, 1) === '.') {
+            } elseif ('.' === mb_substr($onlyName, 1, 1)) {
                 $detectedGenders[$key] = GenderType::UNKNOWN;
                 $detectedTypes[$key] = self::NUM_FIRST_MIDDLE;
             } else {
@@ -1070,7 +1079,7 @@ class PersonService
             $detectedFullNames[$key] = $fullName;
 
             // First name before middle name
-            if ($key > 0 && $detectedTypes[$key] === self::NUM_MIDDLE && $detectedTypes[$key - 1] === self::NUM_LAST) {
+            if ($key > 0 && self::NUM_MIDDLE === $detectedTypes[$key] && self::NUM_LAST === $detectedTypes[$key - 1]) {
                 $detectedTypes[$key - 1] = self::NUM_FIRST;
             }
         }
@@ -1085,7 +1094,7 @@ class PersonService
                     if ($fullName !== $fixedName) {
                         $detectedFullNames[$key] = $fixedName;
                         $detectedTypes[$key] = self::NUM_FIRST;
-                        if ($genderTemp === GenderType::UNKNOWN) {
+                        if (GenderType::UNKNOWN === $genderTemp) {
                             $detectedGenders[$key] = GenderType::getGender($fixedName);
                         }
                         break;
@@ -1093,7 +1102,7 @@ class PersonService
                 }
             } else {
                 foreach ($detectedFullNames as $key => $fullName) {
-                    if ($detectedTypes[$key] === self::NUM_FIRST) {
+                    if (self::NUM_FIRST === $detectedTypes[$key]) {
                         $detectedFullNames[$key] = GenderType::fixNameByRoot($fullName, $genderTemp);
                     }
                 }
@@ -1106,7 +1115,7 @@ class PersonService
             $notBaseKeys = [];
             $skip = false;
             foreach ($detectedTypes as $key => $type) {
-                if ($type !== self::NUM_FIRST) {
+                if (self::NUM_FIRST !== $type) {
                     continue;
                 }
 
@@ -1115,7 +1124,7 @@ class PersonService
                     continue;
                 }
 
-                if ($baseKey !== null) {
+                if (null !== $baseKey) {
                     $skip = true;
                     break;
                 }
@@ -1135,11 +1144,11 @@ class PersonService
         $counts = array_count_values($detectedTypes);
         if (($counts[self::NUM_LAST] ?? 0) >= 2) {
             $genderTemp = $this->detectGenderByCounts($detectedGenders);
-            $genderTemp = $genderTemp === GenderType::UNKNOWN ? $dto->gender : $genderTemp;
-            if ($genderTemp === GenderType::FEMALE) {
+            $genderTemp = GenderType::UNKNOWN === $genderTemp ? $dto->gender : $genderTemp;
+            if (GenderType::FEMALE === $genderTemp) {
                 $baseKey = null;
                 foreach ($detectedTypes as $key => $type) {
-                    if ($type !== self::NUM_LAST) {
+                    if (self::NUM_LAST !== $type) {
                         continue;
                     }
 
@@ -1158,18 +1167,18 @@ class PersonService
             $notBaseKeys = [];
             $skip = false;
             foreach ($detectedTypes as $key => $type) {
-                if ($type !== self::NUM_LAST) {
+                if (self::NUM_LAST !== $type) {
                     continue;
                 }
 
                 if (!GenderType::isMaybeMaleMiddle($detectedNames[$key])) {
-                    if (mb_substr($detectedNames[$key], 1, 1) !== '.') { // (ex: Міхайлавіч Б.), '...віч' as last
+                    if ('.' !== mb_substr($detectedNames[$key], 1, 1)) { // (ex: Міхайлавіч Б.), '...віч' as last
                         $notBaseKeys[] = $key;
                     }
                     continue;
                 }
 
-                if ($baseKey !== null) {
+                if (null !== $baseKey) {
                     $skip = true;
                     break;
                 }
@@ -1197,8 +1206,8 @@ class PersonService
 
         // Case only 1 notBase first name as Unknown
         if (
-            count($detectedTypes) === 1
-            && $detectedTypes[0] === self::NUM_FIRST
+            1 === count($detectedTypes)
+            && self::NUM_FIRST === $detectedTypes[0]
             && !GenderType::isBaseName($detectedNames[0])
         ) {
             $detectedTypes[0] = self::NUM_UNDEFINED;
@@ -1237,8 +1246,8 @@ class PersonService
         ) {
             foreach ($detectedTypes as $key => $type) {
                 if (
-                    $type === self::NUM_MIDDLE
-                    && $detectedGenders[$key] === GenderType::MALE
+                    self::NUM_MIDDLE === $type
+                    && GenderType::MALE === $detectedGenders[$key]
                     && GenderType::isMaleMiddle($detectedNames[$key])
                 ) {
                     $detectedTypes[$key] = self::NUM_LAST;
@@ -1248,15 +1257,15 @@ class PersonService
 
         // Detect gender
         $gender = $this->detectGenderByCounts($detectedGenders);
-        if ($gender !== GenderType::UNKNOWN && $dto->gender === GenderType::UNKNOWN) {
+        if (GenderType::UNKNOWN !== $gender && GenderType::UNKNOWN === $dto->gender) {
             $dto->gender = $gender;
         }
 
         // Case for female with first and last names as last (ex: Івандзілава Вольга Кулрыёнава)
-        if ($dto->gender === GenderType::FEMALE) {
+        if (GenderType::FEMALE === $dto->gender) {
             $keyLast = null;
             foreach ($detectedTypes as $key => $type) {
-                if ($type === self::NUM_LAST) {
+                if (self::NUM_LAST === $type) {
                     if (null === $keyLast) {
                         $keyLast = $key;
                     } else {
@@ -1266,7 +1275,7 @@ class PersonService
             }
         }
 
-        if ($dto->gender === GenderType::MALE && count($detectedTypes) === 3) {
+        if (GenderType::MALE === $dto->gender && 3 === count($detectedTypes)) {
             if (
                 $detectedTypes === [self::NUM_FIRST, self::NUM_LAST, self::NUM_LAST]
                 || $detectedTypes === [self::NUM_FIRST, self::NUM_LAST, self::NUM_LAST, self::NUM_LAST]
@@ -1283,12 +1292,12 @@ class PersonService
         $resultParts = [];
         $nameParts = [];
         foreach ($detectedTypes as $key => $type) {
-            if ($type === self::NUM_MIDDLE) {
+            if (self::NUM_MIDDLE === $type) {
                 $middleNames[] = $detectedNames[$key] ?? '';
             }
 
             $name = $detectedFullNames[$key] ?? '';
-            if ($type === self::NUM_UNDEFINED) {
+            if (self::NUM_UNDEFINED === $type) {
                 ksort($nameParts);
                 foreach ($nameParts as $names) {
                     foreach ($names as $namePart) {
@@ -1312,7 +1321,7 @@ class PersonService
         $counts = array_count_values($detectedGenders);
         $amountMale = $counts[GenderType::MALE] ?? 0;
         $amountFemale = $counts[GenderType::FEMALE] ?? 0;
-        if ($amountMale === $amountFemale || max($amountMale, $amountFemale) === 0) {
+        if ($amountMale === $amountFemale || 0 === max($amountMale, $amountFemale)) {
             return GenderType::UNKNOWN;
         }
 
@@ -1327,7 +1336,7 @@ class PersonService
     {
         $result = [];
 
-        for ($i = 0; $i < count($informants) - 1; $i++) {
+        for ($i = 0; $i < count($informants) - 1; ++$i) {
             $informant1 = $informants[$i];
             $informant2 = $informants[$i + 1];
 

@@ -70,10 +70,10 @@ class VopisDetailedHandler
             foreach ($subject->files as $file) {
                 foreach ($file->markers as $markerKey => $marker) {
                     /* for Report */
-                    if (count($hashReports) === 0 && $marker->isEmptyPlace()) {
+                    if (0 === count($hashReports) && $marker->isEmptyPlace()) {
                         throw new \Exception('First record without place!');
                     }
-                    $hashReport = ($marker->dateAction?->format('Ymd'))
+                    $hashReport = $marker->dateAction?->format('Ymd')
                         . '_'
                         . ($marker->isEmptyPlace() ? $reports[$reportKey]->getPlaceHash() : $marker->getPlaceHash());
                     if (isset($hashReports[$hashReport])) {
@@ -108,10 +108,10 @@ class VopisDetailedHandler
                     if (
                         $blockKey < 0
                         || $reports[$reportKey]->blocks[$blockKey]->organizationKey !== $marker->organizationKey
-                        || $marker->category === CategoryType::CHANGE_INFORMANTS
-                        || ($marker->category === CategoryType::ABOUT_RECORD && $markerKey > 0)
+                        || CategoryType::CHANGE_INFORMANTS === $marker->category
+                        || (CategoryType::ABOUT_RECORD === $marker->category && $markerKey > 0)
                     ) {
-                        $blockKey++;
+                        ++$blockKey;
                         $reports[$reportKey]->blocks[$blockKey] = new ReportBlockDataDto();
 
                         $reports[$reportKey]->blocks[$blockKey]->type =
@@ -160,8 +160,8 @@ class VopisDetailedHandler
                     if (!empty($marker->informantsText)) {
                         $hash = $marker->informantsText . '_' . $marker->getPlaceHash();
                         $key = array_search($hash, $hashes, true);
-                        if ($key === false) {
-                            $keyNames++;
+                        if (false === $key) {
+                            ++$keyNames;
                             $hashes[$keyNames] = $hash;
 
                             $organization = new OrganizationDto();
@@ -194,7 +194,7 @@ class VopisDetailedHandler
                 $hash = $informant->getHash();
                 $key = array_search($hash, $informantHashes, true);
                 if (false === $key) {
-                    $keyInformant++;
+                    ++$keyInformant;
 
                     // Informant have no locations, there are notes
                     foreach ($informant->locations as $location) {
@@ -210,7 +210,6 @@ class VopisDetailedHandler
                 $organization->informantKeys[] = $key;
             }
         }
-        unset($names);
 
         foreach ($keys as $keySubject => $keysFile) {
             foreach ($keysFile as $keyFile => $keysMarker) {

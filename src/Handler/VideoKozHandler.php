@@ -17,7 +17,7 @@ use App\Entity\Report;
 use App\Entity\Type\ReportBlockType;
 use App\Entity\Type\UserRoleType;
 use App\Manager\ReportManager;
-use App\Parser\VideoKozParser;
+use App\Parser\VideoParser;
 use App\Repository\ExpeditionRepository;
 use App\Repository\FileMarkerRepository;
 use App\Repository\UserRepository;
@@ -37,7 +37,7 @@ class VideoKozHandler
     private const string PUBLISH_DATE = '2026-02-14';
 
     public function __construct(
-        private readonly VideoKozParser $parser,
+        private readonly VideoParser $parser,
         private readonly ExpeditionRepository $expeditionRepository,
         private readonly FileMarkerRepository $fileMarkerRepository,
         private readonly PersonService $personService,
@@ -59,7 +59,7 @@ class VideoKozHandler
     {
         $content = file_get_contents($filepath);
 
-        return $this->parser->parse($content);
+        return $this->parser->parseFromTable($content);
     }
 
     /**
@@ -76,8 +76,8 @@ class VideoKozHandler
             foreach ($file->videoItems as $keyVideo => $videoItem) {
                 if (!empty($videoItem->organizationName)) {
                     $key = array_search($videoItem->organizationName, $names, true);
-                    if ($key === false) {
-                        $keyNames++;
+                    if (false === $key) {
+                        ++$keyNames;
                         $names[$keyNames] = $videoItem->organizationName;
                         $key = $keyNames;
                     }
@@ -137,7 +137,7 @@ class VideoKozHandler
                 foreach ($videoItem->informants as $informant) {
                     $hash = $informant->name . $videoItem->geoPoint?->getLongBeName() . $videoItem->place;
                     $key = array_search($hash, $hashes, true);
-                    if ($key === false) {
+                    if (false === $key) {
                         $informant->geoPoint = $videoItem->geoPoint;
                         $informant->place = $videoItem->place;
 
@@ -190,7 +190,7 @@ class VideoKozHandler
                 }
 
                 if (null === $key) {
-                    $reportKey++;
+                    ++$reportKey;
                     $reports[$reportKey] = new ReportDataDto();
                     $reports[$reportKey]->geoPoint = $videoItem->geoPoint;
                     $reports[$reportKey]->place = $videoItem->place;
@@ -299,7 +299,7 @@ class VideoKozHandler
                 if (!empty($videoItem->informantsText)) {
                     $marker->additional[FileMarkerAdditional::INFORMANTS_TEXT] = $videoItem->informantsText;
                     if (str_contains($videoItem->informantsText, 'і інш.') || str_contains($videoItem->informantsText, 'і іншыя')) {
-                        $marker->additional[FileMarkerAdditional::AND_OTHERS] = "1";
+                        $marker->additional[FileMarkerAdditional::AND_OTHERS] = '1';
                     }
                 }
 
@@ -330,7 +330,7 @@ class VideoKozHandler
 
         $this->convertVideoItemsToFileMarkers($files);
 
-        return $this->reportManager->saveVideoKozReports($expedition, $informants, $organizations, $reportsData, $files);
+        return $this->reportManager->saveReportsWithFiles($expedition, $informants, $organizations, $reportsData, $files);
     }
 
     /**
@@ -353,15 +353,15 @@ class VideoKozHandler
         $scheduled = 0;
         $all = 0;
         foreach ($markers as $fileMarker) {
-            $all++;
-            if ((int)$fileMarker->getAdditionalValue(FileMarkerAdditional::STATUS_UPDATED) > 0) {
-                $updated++;
+            ++$all;
+            if ((int) $fileMarker->getAdditionalValue(FileMarkerAdditional::STATUS_UPDATED) > 0) {
+                ++$updated;
             }
-            if ((int)$fileMarker->getAdditionalValue(FileMarkerAdditional::STATUS_ACTIVE) > 0) {
-                $active++;
+            if ((int) $fileMarker->getAdditionalValue(FileMarkerAdditional::STATUS_ACTIVE) > 0) {
+                ++$active;
             }
-            if ((int)$fileMarker->getAdditionalValue(FileMarkerAdditional::STATUS_SHEDULED) > 0) {
-                $scheduled++;
+            if ((int) $fileMarker->getAdditionalValue(FileMarkerAdditional::STATUS_SCHEDULED) > 0) {
+                ++$scheduled;
             }
         }
 
@@ -372,7 +372,7 @@ class VideoKozHandler
         $errors = 0;
         $keyWarningDesc = $keyWarningTitle = $keyOk = 1;
         foreach ($markers as $fileMarker) {
-            $title = $this->youtubeService->getTitle($fileMarker);
+            $title = $this->youtubeService->getTitle($fileMarker, false);
             $titleNotes = mb_strlen($title) > YoutubeService::MAX_LENGTH_TITLE
                 ? '<i class="bi bi-exclamation-diamond-fill text-danger" title="' . mb_strlen($title) . ' charters"></i> '
                 : ''
@@ -389,9 +389,9 @@ class VideoKozHandler
                 default => YoutubeService::MAX_LENGTH_DESCRIPTION + $keyOk++,
             };
 
-            $isUpdated = (int)$fileMarker->getAdditionalValue(FileMarkerAdditional::STATUS_UPDATED) > 0;
-            $isActive = (int)$fileMarker->getAdditionalValue(FileMarkerAdditional::STATUS_ACTIVE) > 0;
-            $isScheduled = (int)$fileMarker->getAdditionalValue(FileMarkerAdditional::STATUS_SHEDULED) > 0;
+            $isUpdated = (int) $fileMarker->getAdditionalValue(FileMarkerAdditional::STATUS_UPDATED) > 0;
+            $isActive = (int) $fileMarker->getAdditionalValue(FileMarkerAdditional::STATUS_ACTIVE) > 0;
+            $isScheduled = (int) $fileMarker->getAdditionalValue(FileMarkerAdditional::STATUS_SCHEDULED) > 0;
 
             $statuses = [];
             $statuses[] = $isUpdated ? '<i class="bi bi-arrow-clockwise"></i>' : '-';
@@ -402,7 +402,7 @@ class VideoKozHandler
             $isPublished = $fileMarker->getPublishDate()?->isPast();
             if (($isPublished && (!$isUpdated || (!$isActive && !$isScheduled))) || (!$isPublished && $isActive)) {
                 $color = 'danger';
-                $errors++;
+                ++$errors;
             } elseif (!$isPublished) {
                 $color = 'info';
             }
@@ -439,12 +439,12 @@ class VideoKozHandler
                 $fileMarker->setPublish(null);
             } elseif (self::AMOUNT_PER_DAY > 0) {
                 $num = ($count - self::AMOUNT_FIRST_VIDEOS) % self::AMOUNT_PER_DAY;
-                if ($num === 0) {
+                if (0 === $num) {
                     $date->addDay();
                 }
                 $fileMarker->setPublish($date->clone());
             }
-            $count++;
+            ++$count;
         }
 
         return [

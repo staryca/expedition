@@ -10,11 +10,11 @@ use App\Repository\DanceRepository;
 class DanceService
 {
     private const array REPLACES = [
-        'Падэспань' => ['Падыспань', 'Падыспан', 'Падыспанец',],
+        'Падэспань' => ['Падыспань', 'Падыспан', 'Падыспанец'],
         'Сербіянка' => ['Цыганачка'],
         'Полька' => ['Полечка', 'Мазур-полька'],
         'Вянгерка' => ['Вангерка'],
-        'Абэрак' => ['Абэрачак', 'Абэрка',],
+        'Абэрак' => ['Абэрачак', 'Абэрка'],
         'Карапет' => ['Тустэп', 'Лысы'],
         'Каробачка' => ['Каробушка'],
         'Лезгінка' => ['Люзбінка'],
@@ -62,7 +62,7 @@ class DanceService
         }
 
         foreach (self::OTHER_NAMES as $dance) {
-            if (mb_strpos($text, mb_strtolower($dance)) !== false) {
+            if (false !== mb_strpos($text, mb_strtolower($dance))) {
                 return true;
             }
         }
@@ -88,7 +88,7 @@ class DanceService
 
         foreach (self::REPLACES as $dance => $variants) {
             foreach ($variants as $variant) {
-                if (mb_strpos($text, mb_strtolower($variant)) !== false) {
+                if (false !== mb_strpos($text, mb_strtolower($variant))) {
                     $dance = mb_strtolower($dance);
                     if (isset($this->dances[$dance])) {
                         return $this->dances[$dance];

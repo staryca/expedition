@@ -10,9 +10,9 @@ class TextHelper
     {
         $string = str_replace(
             ['i', 'a', 'o', 'e', 'c', 'y', 'x', 'p', 'B', 'A', 'I', 'O', 'E', 'C', 'X', 'P', ' ', '',
-                'ы́', 'о́', 'а́', 'е́', 'э́', 'і́', 'у́', 'ю́', 'я́', 'О́', 'А́', 'Е́', 'Э́', 'І́', 'У́', 'Ю́', 'Я́'],
+                'ы́', 'о́', 'а́', 'е́', 'ё́', 'э́', 'і́', 'у́', 'ю́', 'я́', 'О́', 'А́', 'Е́', 'Э́', 'І́', 'У́', 'Ю́', 'Я́'],
             ['і', 'а', 'о', 'е', 'с', 'у', 'х', 'р', 'В', 'А', 'І', 'О', 'Е', 'С', 'Х', 'Р', ' ', '',
-                'ы', 'о', 'а', 'е', 'э', 'і', 'у', 'ю', 'я', 'О', 'А', 'Е', 'Э', 'І', 'У', 'Ю', 'Я'],
+                'ы', 'о', 'а', 'е', 'ё', 'э', 'і', 'у', 'ю', 'я', 'О', 'А', 'Е', 'Э', 'І', 'У', 'Ю', 'Я'],
             $string
         );
 
@@ -101,7 +101,7 @@ class TextHelper
     {
         $notes = '';
         $pos = mb_strpos($content, $start);
-        if ($pos !== false) {
+        if (false !== $pos) {
             $notes = mb_substr($content, $pos + 1);
             $content = mb_substr($content, 0, $pos);
             if (false !== ($pos = mb_strpos($notes, $end))) {
@@ -117,13 +117,14 @@ class TextHelper
     public static function isName(string $name): bool
     {
         $nameLower = mb_strtolower(mb_substr($name, 0, 1)) . mb_substr($name, 1);
+
         return $name !== $nameLower && $nameLower === mb_strtolower($name);
     }
 
     /* return true for Nameofsomething or (Nameofsomething) or Name-Something */
     public static function isNameWithBrackets(string $name): bool
     {
-        if (str_starts_with($name, '(') && mb_substr($name, -1) === ')') {
+        if (str_starts_with($name, '(') && ')' === mb_substr($name, -1)) {
             $name = mb_substr($name, 1, -1);
         }
 
@@ -140,7 +141,7 @@ class TextHelper
             }
         }
 
-        return count($parts) > 0;
+        return true;
     }
 
     /* return true for A.B. and Fv.Gh. */
@@ -174,9 +175,9 @@ class TextHelper
         $key = 0;
         $blocks = [];
         $posA = mb_strpos($text, '(');
-        while ($posA !== false) {
+        while (false !== $posA) {
             $posB = mb_strpos($text, ')', $posA);
-            if ($posB !== false) {
+            if (false !== $posB) {
                 $block = mb_substr($text, $posA + 1, $posB - $posA - 1);
                 $text = mb_substr($text, 0, $posA) . $separatorBlock . '{' . $key . '}' . mb_substr($text, $posB + 1);
             } else {
@@ -184,7 +185,7 @@ class TextHelper
                 $text = mb_substr($text, 0, $posA);
             }
             $blocks[$key] = $block;
-            $key++;
+            ++$key;
             $posA = mb_strpos($text, '(');
         }
 
@@ -199,7 +200,7 @@ class TextHelper
             $pos = null;
             while (false !== $pos) {
                 $pos = mb_strpos($part, $separatorBlock . '{');
-                if ($pos !== false) {
+                if (false !== $pos) {
                     $key = (int) mb_substr($part, $pos + mb_strlen($separatorBlock) + 1);
                     if (isset($blocks[$key])) {
                         $part = str_replace($separatorBlock . '{' . $key . '}', '(' . $blocks[$key] . ')', $part);
@@ -217,7 +218,7 @@ class TextHelper
 
     public static function cleanManySpaces(string $text): string
     {
-        $text = str_replace(["\r", "\n", ';;', ' ', ''], [";", ";", ';', ' ', ''], $text);
+        $text = str_replace(["\r", "\n", ';;', ' ', ''], [';', ';', ';', ' ', ''], $text);
 
         return trim(preg_replace('!\s+!', ' ', $text));
     }
@@ -231,11 +232,11 @@ class TextHelper
         $blocks = [];
 
         $posA = mb_strpos($text, '(');
-        while ($posA !== false) {
+        while (false !== $posA) {
             $posB = mb_strpos($text, ')', $posA);
             $posStart = 0;
-            if ($posB !== false) {
-                if ($posA > 0 && $posB - $posA === 2) {
+            if (false !== $posB) {
+                if ($posA > 0 && 2 === $posB - $posA) {
                     $posStart = $posB;
                     $block = '';
                 } else {
@@ -291,7 +292,7 @@ class TextHelper
     {
         $len1 = mb_strlen($word1);
         $len2 = mb_strlen($word2);
-        if ($len1 === 0 || $len2 === 0) {
+        if (0 === $len1 || 0 === $len2) {
             return 0;
         }
 
@@ -299,24 +300,24 @@ class TextHelper
         $letters2 = mb_str_split($word2);
 
         $result = 0;
-        $diff = str_ireplace($letters1, "", $word2);
+        $diff = str_ireplace($letters1, '', $word2);
         $result += 500 * ($len2 - mb_strlen($diff)) / $len2;
 
-        $diff = str_ireplace($letters2, "", $word1);
+        $diff = str_ireplace($letters2, '', $word1);
         $result += 500 * ($len1 - mb_strlen($diff)) / $len1;
 
         $count = 0;
-        for ($i = 0; $i < min($len1, $len2); $i++) {
+        for ($i = 0; $i < min($len1, $len2); ++$i) {
             if ($letters1[$i] === $letters2[$i]) {
-                $count++;
+                ++$count;
             }
         }
         $result += 500 * $count / max($len1, $len2);
 
         $count = 0;
-        for ($i = 0; $i < min($len1, $len2); $i++) {
+        for ($i = 0; $i < min($len1, $len2); ++$i) {
             if ($letters1[$len1 - $i - 1] === $letters2[$len2 - $i - 1]) {
-                $count++;
+                ++$count;
             }
         }
         $result += 500 * $count / max($len1, $len2);
@@ -332,17 +333,17 @@ class TextHelper
     public static function removeFirstNumbers(string $text): string
     {
         $pos = mb_strpos($text, ') ');
-        if ($pos !== false && $pos < 3) {
+        if (false !== $pos && $pos < 3) {
             $number = (int) mb_substr($text, 0, $pos);
-            if ($pos === 0 || $number > 0) {
+            if (0 === $pos || $number > 0) {
                 return trim(mb_substr($text, $pos + 1));
             }
         }
 
         $pos = mb_strpos($text, '. ');
-        if ($pos !== false && $pos < 3) {
+        if (false !== $pos && $pos < 3) {
             $number = (int) mb_substr($text, 0, $pos);
-            if ($pos === 0 || $number > 0) {
+            if (0 === $pos || $number > 0) {
                 return trim(mb_substr($text, $pos + 1));
             }
         }

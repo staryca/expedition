@@ -9,10 +9,10 @@ class LocationGroupDto
     public string $id;
     public string $name = '';
 
-    /** @var array<LocationGroupDto> $items */
+    /** @var array<LocationGroupDto> */
     public array $items = [];
 
-    /** @var array<string, LocationGroupDto> $groups */
+    /** @var array<string, LocationGroupDto> */
     public array $groups = [];
 
     public function addItem(LocationGroupDto $item): void

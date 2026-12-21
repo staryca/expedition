@@ -7,12 +7,16 @@ namespace App\Manager;
 use App\Dto\ContentDto;
 use App\Dto\EpisodeDto;
 use App\Dto\FileDto;
+use App\Dto\FileMarkerDto;
 use App\Dto\InformantDto;
 use App\Dto\OrganizationDto;
+use App\Dto\ReportBlockDataDto;
 use App\Dto\ReportDataDto;
 use App\Dto\SubjectDto;
 use App\Dto\UserRolesDto;
 use App\Dto\YearsDto;
+use App\Dto\YoutubeItemDto;
+use App\Entity\Additional\FileMarkerAdditional;
 use App\Entity\Expedition;
 use App\Entity\File;
 use App\Entity\FileMarker;
@@ -29,6 +33,8 @@ use App\Entity\Type\FileType;
 use App\Entity\Type\OrganizationType;
 use App\Entity\Type\ReportBlockType;
 use App\Entity\Type\TaskStatus;
+use App\Entity\Type\UserRoleType;
+use App\Entity\User;
 use App\Entity\UserReport;
 use App\Helper\TextHelper;
 use App\Repository\TagRepository;
@@ -54,7 +60,7 @@ class ReportManager
     /**
      * @param Expedition $expedition
      * @param array<ReportDataDto> $reportsData
-     * @param array<string, array<string> $reportCodeGroups
+     * @param array<string, array<string>> $reportCodeGroups
      * @param array<OrganizationDto> $organizations
      * @param array<InformantDto> $informants
      * @return void
@@ -102,11 +108,10 @@ class ReportManager
         array $informants,
         array $tags,
     ): array {
-
         foreach ($contents as $contentIndex => $content) {
             if (isset($reports[$content->reportIndex])) {
                 $episode = new EpisodeDto(
-                    $reports[$content->reportIndex]->blocks[0]->type === ReportBlockType::TYPE_CONVERSATION
+                    ReportBlockType::TYPE_CONVERSATION === $reports[$content->reportIndex]->blocks[0]->type
                         ? CategoryType::STORY
                         : CategoryType::OTHER,
                     $content->notes
@@ -140,7 +145,7 @@ class ReportManager
         $newUsers = [];
         $unitedReports = [];
         foreach ($reports as $report) {
-            $hashReport = ($report->dateAction?->format('Ymd'))
+            $hashReport = $report->dateAction?->format('Ymd')
                 . '_'
                 . $report->getPlaceHash()
                 . '_'
@@ -182,7 +187,6 @@ class ReportManager
         Expedition $expedition,
         array $reports,
     ): void {
-
         $this->entityManager->getConnection()->beginTransaction();
         try {
             $this->createReports($expedition, $reports, [], [], true);
@@ -213,7 +217,7 @@ class ReportManager
             $informantDb->setFirstName($informant->name);
             $informantDb->setYearBirth($informant->birth);
             $informantDb->setDayBirth($informant->birthDay);
-            if ($informant->died === YearsDto::DIED_IS_UNKNOWN) {
+            if (YearsDto::DIED_IS_UNKNOWN === $informant->died) {
                 $informantDb->setDied(true);
             } else {
                 $informantDb->setYearDied($informant->died);
@@ -224,7 +228,7 @@ class ReportManager
             if (count($informant->locations) < 2) {
                 $informantDb->setPlaceCurrent($informant->place);
             }
-            if ($informant->birthPlace !== null) {
+            if (null !== $informant->birthPlace) {
                 $informantDb->setGeoPointBirth($informant->birthPlace->geoPoint);
                 $informantDb->setPlaceBirth($informant->birthPlace->place);
             }
@@ -260,7 +264,7 @@ class ReportManager
     public function saveOrganizations(
         array $organizations,
         array $informantsDb,
-        array $reportBlocksDb
+        array $reportBlocksDb,
     ): array {
         $organizationsDb = [];
         foreach ($organizations as $key => $organization) {
@@ -295,7 +299,7 @@ class ReportManager
     /**
      * @param Expedition $expedition
      * @param array<ReportDataDto> $reportsData
-     * @param array<string, array<string> $reportCodeGroups
+     * @param array<string, array<string>> $reportCodeGroups
      * @return array<ReportBlock>
      */
     public function createReportsByCodes(Expedition $expedition, array $reportsData, array $reportCodeGroups): array
@@ -331,9 +335,9 @@ class ReportManager
 
                         $pos = mb_strrpos($fileData['full_path'], '/');
                         $file->setFilename(
-                            null !== $pos ? mb_substr($fileData['full_path'], $pos + 1) : $fileData['full_path']
+                            false !== $pos ? mb_substr($fileData['full_path'], $pos + 1) : $fileData['full_path']
                         );
-                        $file->setUrl(null !== $pos ? mb_substr($fileData['full_path'], 0, $pos) : null);
+                        $file->setUrl(false !== $pos ? mb_substr($fileData['full_path'], 0, $pos) : null);
 
                         $reportBlock->addFile($file);
                         $this->entityManager->persist($file);
@@ -490,7 +494,7 @@ class ReportManager
                 $reportBlock->setPhotoNotes($block->photoNotes);
                 $reportBlock->setUserNotes($block->userNotes);
 
-                if ($block->organizationKey !== null && isset($organizationsDb[$block->organizationKey])) {
+                if (null !== $block->organizationKey && isset($organizationsDb[$block->organizationKey])) {
                     $reportBlock->setOrganization($organizationsDb[$block->organizationKey]);
                 }
                 foreach ($block->informantKeys as $informantKey) {
@@ -620,7 +624,7 @@ class ReportManager
                 foreach ($block->getEpisodes() as $episode) {
                     $amount = 0;
                     foreach ($episode->tags as $tag) {
-                        $amount++;
+                        ++$amount;
                         $tag = mb_strtolower($tag);
                         if (!isset($allTags[$tag])) {
                             $tagDb = new Tag();
@@ -726,7 +730,7 @@ class ReportManager
      * @return array<Report>
      * @throws Exception
      */
-    public function saveVideoKozReports(
+    public function saveReportsWithFiles(
         Expedition $expedition,
         array $informants,
         array $organizations,
@@ -803,5 +807,51 @@ class ReportManager
         }
 
         return $reports;
+    }
+
+    /**
+     * @param array<YoutubeItemDto> $youtubeItems
+     * @return array<Report>
+     * @throws Exception
+     */
+    public function saveReportsFromYoutubeItems(Expedition $expedition, array $youtubeItems, ?User $user): array
+    {
+        $fileDto = new FileDto('');
+        $fileDto->type = FileType::TYPE_VIDEO;
+
+        $reportKey = 0;
+        $blockKey = 0;
+
+        $reportsData = [];
+        foreach ($youtubeItems as $youtubeItem) {
+            $reportDataDto = new ReportDataDto();
+            $reportDataDto->dateCreated = CarbonImmutable::now();
+
+            if ($user) {
+                $userRole = new UserRolesDto();
+                $userRole->user = $user;
+                $userRole->roles = [UserRoleType::ROLE_LEADER];
+                $reportDataDto->userRoles[] = $userRole;
+            }
+
+            $blockDto = new ReportBlockDataDto();
+            $blockDto->type = ReportBlockType::TYPE_EVENT_RECORD;
+
+            $marker = new FileMarkerDto();
+            $marker->category = CategoryType::detectCategory($youtubeItem->title, $youtubeItem->description);
+            $marker->name = $youtubeItem->title;
+            $marker->notes = $youtubeItem->description;
+            $marker->additional[FileMarkerAdditional::YOUTUBE] = $youtubeItem->id;
+            $marker->others[FileMarkerDto::OTHER_PUBLISH_DATE] = $youtubeItem->publishedAt;
+            $marker->blockKey = $blockKey;
+            $marker->reportKey = $reportKey;
+
+            $fileDto->markers[] = $marker;
+
+            $reportDataDto->blocks[$blockKey] = $blockDto;
+            $reportsData[$reportKey++] = $reportDataDto;
+        }
+
+        return $this->saveReportsWithFiles($expedition, [], [], $reportsData, [$fileDto]);
     }
 }

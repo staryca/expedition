@@ -76,6 +76,6 @@ class UserReport
 
     public function isLeader(): ?bool
     {
-        return $this->role === UserRoleType::ROLE_LEADER;
+        return UserRoleType::ROLE_LEADER === $this->role;
     }
 }

@@ -6,10 +6,10 @@ namespace App\Dto;
 
 class NamePartDto
 {
-    /** @var array<string> $parts */
+    /** @var array<string> */
     public array $parts = [];
 
-    /** @var array<bool> $isRepeats */
+    /** @var array<bool> */
     public array $isRepeats = [];
 
     public function addPart(string $part, bool $isRepeat): void

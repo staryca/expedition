@@ -32,18 +32,18 @@ readonly class FileManager
             foreach ($file->markers as $marker) {
                 if ($marker->isNewBlock) {
                     if (
-                        $reportKey === -1
+                        -1 === $reportKey
                         || $reports[$reportKey]->geoPoint !== $marker->geoPoint
                         || $reports[$reportKey]->place !== $marker->place
                     ) {
-                        $reportKey++;
+                        ++$reportKey;
                         $reports[$reportKey] = new ReportDataDto();
                         $reports[$reportKey]->geoPoint = $marker->geoPoint;
                         $reports[$reportKey]->place = $marker->place;
                         $reports[$reportKey]->dateCreated = $dateCreated;
                         $blockKey = 0;
                     } else {
-                        $blockKey++;
+                        ++$blockKey;
                     }
                     $reports[$reportKey]->blocks[$blockKey] = new ReportBlockDataDto();
                     $reports[$reportKey]->blocks[$blockKey]->type = ReportBlockType::TYPE_CONVERSATION;

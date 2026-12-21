@@ -17,6 +17,7 @@ class FileMarkerDto extends PlaceDto
     public const string OTHER_BIRTH_LOCATION = 'birth_location';
     // To ...
     public const string OTHER_MENTION = 'mention';
+    public const string OTHER_PUBLISH_DATE = 'publish_date';
 
     // To report
     public ?Carbon $dateAction = null;
@@ -38,7 +39,7 @@ class FileMarkerDto extends PlaceDto
     public bool $isNewBlock = false;
 
     // To reportBlock
-    /** @var array<int> $informantKeys */
+    /** @var array<int> */
     public array $informantKeys = [];
     public ?int $organizationKey = null;
     public ?int $reportKey = null;

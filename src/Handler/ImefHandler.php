@@ -75,12 +75,12 @@ class ImefHandler
      */
     public function getNewFolders(): array
     {
-        $arrContextOptions = array(
-            "ssl" => array(
-                "verify_peer" => false,
-                "verify_peer_name" => false,
-            ),
-        );
+        $arrContextOptions = [
+            'ssl' => [
+                'verify_peer' => false,
+                'verify_peer_name' => false,
+            ],
+        ];
 
         $content = file_get_contents(
             $this->imefUrl,
@@ -99,12 +99,12 @@ class ImefHandler
      */
     public function parsingOneFolder(bool &$previousDateDayMonth, string $folder): array
     {
-        $arrContextOptions = array(
-            "ssl" => array(
-                "verify_peer" => false,
-                "verify_peer_name" => false,
-            ),
-        );
+        $arrContextOptions = [
+            'ssl' => [
+                'verify_peer' => false,
+                'verify_peer_name' => false,
+            ],
+        ];
 
         $content = file_get_contents(
             $this->imefUrl . $folder,
@@ -136,7 +136,7 @@ class ImefHandler
             $folder = $dto->folder;
 
             $tags = implode('#', $dto->tags);
-            if ($dto->category !== null) {
+            if (null !== $dto->category) {
                 $dto->content = CategoryType::TYPES[$dto->category] . ' === ' . $dto->content;
 
                 if (!isset($tagCategory[$tags])) {
@@ -146,7 +146,7 @@ class ImefHandler
                     $tagCategory[$tags][] = $dto->category;
                 }
 
-                if ($dto->category === CategoryType::OTHER && !empty($dto->tags)) {
+                if (CategoryType::OTHER === $dto->category && !empty($dto->tags)) {
                     $unknownCategory[] = $tags;
                 }
             }
@@ -178,7 +178,7 @@ class ImefHandler
                 if (!empty($informant->notes)) {
                     $informantNotes[$informant->name] = $informant->notes;
                 }
-                if ($informant->birthDay !== null && $informant->birthDay->year < 1800) {
+                if (null !== $informant->birthDay && $informant->birthDay->year < 1800) {
                     $emptyYears[$informant->name] = $informant->birthDay->format('Y-m-d');
                 }
             }
@@ -208,7 +208,7 @@ class ImefHandler
         $usersNotFound = [];
         foreach ($dtos as $dto) {
             foreach ($dto->users as $user) {
-                if ($user->found === false && !in_array($user->name, $usersNotFound, true)) {
+                if (false === $user->found && !in_array($user->name, $usersNotFound, true)) {
                     $usersNotFound[] = $user->name;
                 }
             }
@@ -248,7 +248,7 @@ class ImefHandler
                 $reportKey = $_key;
                 $blockKey = count($reports[$reportKey]->blocks) - 1;
             } elseif (
-                $reportKey === -1
+                -1 === $reportKey
                 || false === $_key
                 || $dto->isEmptyPlace()
             ) {
@@ -287,16 +287,12 @@ class ImefHandler
                 }
             }
             if (!isset($reports[$reportKey])) {
-                throw new \Exception(
-                    sprintf('Report key %s not found (1). Imef: %s', $reportKey, $dto->content)
-                );
+                throw new \Exception(sprintf('Report key %s not found (1). Imef: %s', $reportKey, $dto->content));
             }
 
             /* for ReportBlock */
             if ($blockKey > 0 && !isset($reports[$reportKey]->blocks[$blockKey])) {
-                throw new \Exception(
-                    sprintf('Block key %s not found (1). Imef: %s', $blockKey, $dto->name)
-                );
+                throw new \Exception(sprintf('Block key %s not found (1). Imef: %s', $blockKey, $dto->name));
             }
 
             $hashBlock = implode('=', array_map(static function (InformantDto $informantDto) {
@@ -311,7 +307,7 @@ class ImefHandler
                     );
                 }
             } else {
-                $blockKey++;
+                ++$blockKey;
                 $hashBlocks[$reportKey][$hashBlock] = $blockKey;
 
                 $reports[$reportKey]->blocks[$blockKey] = new ReportBlockDataDto();
@@ -330,7 +326,7 @@ class ImefHandler
 
     /**
      * @param array<ImefDto> $dtos
-     * @return array<Report>
+     * @return array
      * @throws Exception
      * @throws \Exception
      */
@@ -394,27 +390,27 @@ class ImefHandler
             $tags = $dto->tags;
 
             $tag0 = array_shift($tags);
-            if ($tag0 !== null) {
+            if (null !== $tag0) {
                 if (!isset($tree[$tag0])) {
                     $tree[$tag0] = [];
                 }
                 $tag1 = array_shift($tags);
-                if ($tag1 !== null) {
+                if (null !== $tag1) {
                     if (!isset($tree[$tag0][$tag1])) {
                         $tree[$tag0][$tag1] = [];
                     }
                     $tag2 = array_shift($tags);
-                    if ($tag2 !== null) {
+                    if (null !== $tag2) {
                         if (!isset($tree[$tag0][$tag1][$tag2])) {
                             $tree[$tag0][$tag1][$tag2] = [];
                         }
                         $tag3 = array_shift($tags);
-                        if ($tag3 !== null) {
+                        if (null !== $tag3) {
                             if (!isset($tree[$tag0][$tag1][$tag2][$tag3])) {
                                 $tree[$tag0][$tag1][$tag2][$tag3] = [];
                             }
                             $tag4 = array_shift($tags);
-                            if ($tag4 !== null) {
+                            if (null !== $tag4) {
                                 if (!isset($tree[$tag0][$tag1][$tag2][$tag3][$tag4])) {
                                     $tree[$tag0][$tag1][$tag2][$tag3][$tag4] = [];
                                 }

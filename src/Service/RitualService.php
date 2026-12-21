@@ -47,7 +47,7 @@ class RitualService
 
     public function findRitual(string $ritualName): ?Ritual
     {
-        if ($this->rituals === null) {
+        if (null === $this->rituals) {
             $this->rituals = $this->getRitualAll();
         }
 

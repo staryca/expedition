@@ -38,13 +38,13 @@ class ImportVopisNazinaController extends AbstractController
                     $data['errors_filenames'][] = $subject->name;
                 }
                 foreach ($file->markers as $marker) {
-                    if ($marker->category === null) {
+                    if (null === $marker->category) {
                         $data['errors_type'][] = $marker;
                     }
                     if (null === $marker->geoPoint) {
                         $data['errors_location'][] = $marker->place;
                     }
-                    if (null === $marker->dance && $marker->category === CategoryType::DANCE) {
+                    if (null === $marker->dance && CategoryType::DANCE === $marker->category) {
                         $data['errors_dance'][] = 'No dance for: ' . $marker->name;
                     }
                 }
@@ -60,7 +60,7 @@ class ImportVopisNazinaController extends AbstractController
 
         $data['errors_gender'] = [];
         foreach ($informants as $informant) {
-            if ($informant->gender === GenderType::UNKNOWN) {
+            if (GenderType::UNKNOWN === $informant->gender) {
                 $data['errors_gender'][] = $informant;
             }
         }

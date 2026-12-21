@@ -14,18 +14,18 @@ class ReportDataDto extends PlaceDto
 
     public ?\DateTimeInterface $dateAction = null;
 
-    /** @var array<ReportBlockDataDto> $blocks */
+    /** @var array<ReportBlockDataDto> */
     public array $blocks = [];
 
-    /** @var array<UserDto> $users */
+    /** @var array<UserDto> */
     public array $users = [];
 
-    /** @var array<UserRolesDto> $userRoles */
+    /** @var array<UserRolesDto> */
     public array $userRoles = [];
 
-    /** @var array<string> $tips */
+    /** @var array<string> */
     public array $tips = [];
-    /** @var array<string> $tasks */
+    /** @var array<string> */
     public array $tasks = [];
     public ?string $lat = null;
     public ?string $lon = null;
@@ -39,7 +39,7 @@ class ReportDataDto extends PlaceDto
     {
         $dto = new self();
 
-        if ($data[KoboReportColumns::PLACE] === 'няма ў спісе, дадаць населены пункт') {
+        if ('няма ў спісе, дадаць населены пункт' === $data[KoboReportColumns::PLACE]) {
             $place = $data[KoboReportColumns::PLACE_OTHER];
             if ($data[KoboReportColumns::DISTRICT] === 'other') {
                 $place .= ', ' . $data[KoboReportColumns::DISTRICT_OTHER];
@@ -61,7 +61,7 @@ class ReportDataDto extends PlaceDto
             : null;
 
         $leader = $data[KoboReportColumns::LEADER] ?? null;
-        if ($leader && $leader !== 'other') {
+        if ($leader && 'other' !== $leader) {
             $dto->addUser($leader, UserRoleType::ROLE_LEADER);
         } else {
             $leader = $data[KoboReportColumns::LEADER_OTHER] ?? null;
@@ -71,7 +71,7 @@ class ReportDataDto extends PlaceDto
         }
 
         $personNotes = $data[KoboReportColumns::PERSON_NOTES] ?? null;
-        if ($personNotes && $personNotes !== 'other') {
+        if ($personNotes && 'other' !== $personNotes) {
             $dto->addUsersByNames($personNotes, UserRoleType::ROLE_NOTES);
         } else {
             $personNotes = $data[KoboReportColumns::PERSON_NOTES_OTHER] ?? null;
@@ -81,7 +81,7 @@ class ReportDataDto extends PlaceDto
         }
 
         $personAudio = $data[KoboReportColumns::PERSON_AUDIO] ?? null;
-        if ($personAudio && $personAudio !== 'other') {
+        if ($personAudio && 'other' !== $personAudio) {
             $dto->addUsersByNames($personAudio, UserRoleType::ROLE_AUDIO);
         } else {
             $personAudio = $data[KoboReportColumns::PERSON_AUDIO_OTHER] ?? null;
@@ -91,7 +91,7 @@ class ReportDataDto extends PlaceDto
         }
 
         $personVideo = $data[KoboReportColumns::PERSON_VIDEO] ?? null;
-        if ($personVideo && $personVideo !== 'other') {
+        if ($personVideo && 'other' !== $personVideo) {
             $dto->addUsersByNames($personVideo, UserRoleType::ROLE_VIDEO);
         } else {
             $personVideo = $data[KoboReportColumns::PERSON_VIDEO_OTHER] ?? null;
@@ -101,7 +101,7 @@ class ReportDataDto extends PlaceDto
         }
 
         $personPhoto = $data[KoboReportColumns::PERSON_PHOTO] ?? null;
-        if ($personPhoto && $personPhoto !== 'other') {
+        if ($personPhoto && 'other' !== $personPhoto) {
             $dto->addUsersByNames($personPhoto, UserRoleType::ROLE_PHOTO);
         } else {
             $personPhoto = $data[KoboReportColumns::PERSON_PHOTO_OTHER] ?? null;
