@@ -241,7 +241,7 @@ class ImportBsuController extends AbstractController
 
     /**
      * @param Expedition $expedition
-     * @return array<string, Report>
+     * @return array<int, Report>
      */
     private function getAllDistrictsReport(Expedition $expedition): array
     {
@@ -258,7 +258,7 @@ class ImportBsuController extends AbstractController
 
     /**
      * @param Expedition $expedition
-     * @return array<string, Report>
+     * @return array<int, Report>
      */
     private function getAllNeedGeo(Expedition $expedition): array
     {
@@ -280,7 +280,7 @@ class ImportBsuController extends AbstractController
 
     /**
      * @param Expedition $expedition
-     * @return array<string, Report>
+     * @return array<int, Report>
      */
     private function getAllItems(Expedition $expedition): array
     {
@@ -498,7 +498,7 @@ class ImportBsuController extends AbstractController
         foreach ($allReports as $code => $report) {
             $bsuDto = (new BsuDto())->make($report->getTemp());
             $reportsData[$code] = $this->parser->createReportData($bsuDto);
-            $persons = $this->parser->getBsuPersonsFromAuthors($bsuDto->authors, $reportsData[$code], $code);
+            $persons = $this->parser->getBsuPersonsFromAuthors($bsuDto->authors, $reportsData[$code], (string) $code);
             foreach ($persons as $person) {
                 $personsBsu[] = $person;
             }
@@ -615,7 +615,7 @@ class ImportBsuController extends AbstractController
         foreach ($allReports as $code => $report) {
             $bsuDto = (new BsuDto())->make($report->getTemp());
             $reportsData[$code] = $this->parser->createReportData($bsuDto);
-            $persons = $this->parser->getBsuPersonsFromAuthors($bsuDto->authors, $reportsData[$code], $code);
+            $persons = $this->parser->getBsuPersonsFromAuthors($bsuDto->authors, $reportsData[$code], (string) $code);
             foreach ($persons as $person) {
                 $personsBsu[] = $person;
             }

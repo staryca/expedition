@@ -10,12 +10,13 @@ use App\Repository\UserRepository;
 use App\Service\PersonService;
 use App\Service\UserService;
 use Doctrine\ORM\EntityManager;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 class RolesTest extends TestCase
 {
     private UserService $userService;
-    private UserRepository $userRepository;
+    private UserRepository|MockObject $userRepository;
 
     public function setUp(): void
     {

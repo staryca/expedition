@@ -24,16 +24,16 @@ class MarkerFiltersDto
     /** @var array<int, int> */
     private array $categories = [];
 
-    /** @var array<int, AmountDto */
+    /** @var array<int, AmountDto> */
     private array $rituals = [];
 
-    /** @var array<int, AmountDto */
+    /** @var array<int, AmountDto> */
     private array $dances = [];
 
     /** @var array<string, int> */
     private array $packs = [];
 
-    /** @var array<int, AmountDto */
+    /** @var array<int, AmountDto> */
     private array $packAmounts = [];
 
     /** @var array<string, int> */

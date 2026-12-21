@@ -196,7 +196,7 @@ readonly class GeoMapManager
                         'part/geo_map/report.html.twig',
                         ['report' => $otherReport, 'expedition' => $report->getExpedition()]
                     );
-                    $type = $report->getExpedition()?->getId() === $otherReport->getExpedition()?->getId()
+                    $type = $report->getExpedition()->getId() === $otherReport->getExpedition()->getId()
                         ? GeoMapDto::TYPE_REPORT
                         : GeoMapDto::TYPE_COMMENT;
                     $geoMapData->addLatLon($latLon, $popup, $type);

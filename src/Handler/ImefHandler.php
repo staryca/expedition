@@ -326,7 +326,7 @@ class ImefHandler
 
     /**
      * @param array<ImefDto> $dtos
-     * @return array<Report>
+     * @return array
      * @throws Exception
      * @throws \Exception
      */

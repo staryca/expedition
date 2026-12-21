@@ -6,6 +6,7 @@ namespace App\Tests\Service\SubjectService;
 
 use App\Dto\NamePartDto;
 use App\Service\SubjectService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -20,7 +21,7 @@ class ExplodeTest extends TestCase
         $this->reflectionSubjectService = new ReflectionClass(SubjectService::class);
     }
 
-    /** @dataProvider dataFiles */
+    #[DataProvider('dataFiles')]
     public function testExplode(array $filenames, array $expectedParts): void
     {
         $method = $this->reflectionSubjectService->getMethod('explode');
@@ -34,7 +35,7 @@ class ExplodeTest extends TestCase
         }
     }
 
-    private function dataFiles(): array
+    public static function dataFiles(): array
     {
         return [
             [

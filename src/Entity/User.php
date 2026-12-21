@@ -162,9 +162,11 @@ class User implements OAuthAwareUserProviderInterface, UserInterface
         return sprintf('#%d %s', $this->id, $this->firstName);
     }
 
-    public function loadUserByOAuthUserResponse(UserResponseInterface $response): void
+    public function loadUserByOAuthUserResponse(UserResponseInterface $response): self
     {
         $this->firstName = $response->getUserIdentifier();
+
+        return $this;
     }
 
     public function getEmail(): ?string

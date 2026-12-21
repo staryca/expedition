@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Service\YoutubeService;
 
 use App\Entity\Additional\FileMarkerAdditional;
@@ -8,6 +10,7 @@ use App\Entity\Type\CategoryType;
 use App\Helper\TextHelper;
 use App\Repository\FileMarkerRepository;
 use App\Service\YoutubeService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -27,9 +30,7 @@ class MarkerDescriptionTest extends TestCase
         );
     }
 
-    /**
-     * @dataProvider dataMarkers
-     */
+    #[DataProvider('dataMarkers')]
     public function testMarkerDescription(string $exceptedDescription, int $category, array $additional): void
     {
         $marker = new FileMarker();
@@ -40,7 +41,7 @@ class MarkerDescriptionTest extends TestCase
         self::assertEquals($exceptedDescription, $description);
     }
 
-    private function dataMarkers(): array
+    public static function dataMarkers(): array
     {
         return [
             ['Пазаабрадавы танец "Карапет" з устойлівай кампазіцыяй', CategoryType::DANCE, [

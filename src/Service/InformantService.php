@@ -22,7 +22,7 @@ class InformantService
      * @param GeoPoint|null $geoPoint
      * @param float|null $radius
      * @param string|null $district
-     * @return array<string, array<Informant>
+     * @return array<string, array<Informant>>
      */
     public function getInformantsInLocation(?GeoPoint $geoPoint = null, ?float $radius = null, ?string $district = null): array
     {

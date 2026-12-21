@@ -141,7 +141,7 @@ class TextHelper
             }
         }
 
-        return count($parts) > 0;
+        return true;
     }
 
     /* return true for A.B. and Fv.Gh. */

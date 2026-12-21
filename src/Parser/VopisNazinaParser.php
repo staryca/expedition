@@ -21,8 +21,6 @@ use League\Csv\InvalidArgument;
 
 class VopisNazinaParser extends BaseParser
 {
-    private const string USER_NAZINA = 'Назіна';
-
     public function __construct(
         private readonly LocationService $locationService,
         private readonly CategoryService $categoryService,

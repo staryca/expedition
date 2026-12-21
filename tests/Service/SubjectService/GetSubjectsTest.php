@@ -6,6 +6,7 @@ namespace App\Tests\Service\SubjectService;
 
 use App\Dto\FileDto;
 use App\Service\SubjectService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class GetSubjectsTest extends TestCase
@@ -19,9 +20,7 @@ class GetSubjectsTest extends TestCase
         $this->subjectService = new SubjectService();
     }
 
-    /**
-     * @dataProvider dataFiles
-     */
+    #[DataProvider('dataFiles')]
     public function testGetSubjectsWithGrouping(array $filenames, int $amountSubjects, array $subjectNames): void
     {
         $files = [];
@@ -38,9 +37,7 @@ class GetSubjectsTest extends TestCase
         }
     }
 
-    /**
-     * @dataProvider dataFiles
-     */
+    #[DataProvider('dataFiles')]
     public function testGetSubjectsWithoutGrouping(array $filenames /* don't use other parameters */): void
     {
         $files = [];
@@ -57,7 +54,7 @@ class GetSubjectsTest extends TestCase
         }
     }
 
-    private function dataFiles(): array
+    public static function dataFiles(): array
     {
         return [
             [

@@ -60,7 +60,7 @@ class ReportManager
     /**
      * @param Expedition $expedition
      * @param array<ReportDataDto> $reportsData
-     * @param array<string, array<string> $reportCodeGroups
+     * @param array<string, array<string>> $reportCodeGroups
      * @param array<OrganizationDto> $organizations
      * @param array<InformantDto> $informants
      * @return void
@@ -299,7 +299,7 @@ class ReportManager
     /**
      * @param Expedition $expedition
      * @param array<ReportDataDto> $reportsData
-     * @param array<string, array<string> $reportCodeGroups
+     * @param array<string, array<string>> $reportCodeGroups
      * @return array<ReportBlock>
      */
     public function createReportsByCodes(Expedition $expedition, array $reportsData, array $reportCodeGroups): array
@@ -335,9 +335,9 @@ class ReportManager
 
                         $pos = mb_strrpos($fileData['full_path'], '/');
                         $file->setFilename(
-                            null !== $pos ? mb_substr($fileData['full_path'], $pos + 1) : $fileData['full_path']
+                            false !== $pos ? mb_substr($fileData['full_path'], $pos + 1) : $fileData['full_path']
                         );
-                        $file->setUrl(null !== $pos ? mb_substr($fileData['full_path'], 0, $pos) : null);
+                        $file->setUrl(false !== $pos ? mb_substr($fileData['full_path'], 0, $pos) : null);
 
                         $reportBlock->addFile($file);
                         $this->entityManager->persist($file);

@@ -31,12 +31,9 @@ class VopisDetailedHandlerTest extends TestCase
         $geoPointRepository = $this->createMock(GeoPointRepository::class);
 
         $locationService = new LocationService($geoPointRepository);
-        /** @var ExpeditionRepository|MockObject $expeditionRepository */
         $expeditionRepository = $this->createMock(ExpeditionRepository::class);
         $personService = new PersonService();
-        /** @var UserRepository|MockObject $userRepository */
         $userRepository = $this->createMock(UserRepository::class);
-        /** @var ReportManager|MockObject $reportManager */
         $reportManager = $this->createMock(ReportManager::class);
 
         $danceRepository = $this->createMock(DanceRepository::class);

@@ -7,12 +7,14 @@ namespace App\Tests\Service\RitualService;
 use App\Entity\Ritual;
 use App\Repository\RitualRepository;
 use App\Service\RitualService;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 class DetectRitualTest extends TestCase
 {
     private RitualService $ritualService;
-    private RitualRepository $ritualRepository;
+    private RitualRepository|MockObject $ritualRepository;
 
     public function setUp(): void
     {
@@ -21,12 +23,12 @@ class DetectRitualTest extends TestCase
     }
 
     /**
-     * @dataProvider dataRituals
      * @param string $label
      * @param array<Ritual> $rituals
      * @param bool $expected
      * @return void
      */
+    #[DataProvider('dataRituals')]
     public function testDetectRitual(string $label, array $rituals, bool $expected): void
     {
         $this->ritualRepository->expects($this->exactly(1))
@@ -38,7 +40,7 @@ class DetectRitualTest extends TestCase
         $this->assertEquals($expected, $result !== null);
     }
 
-    private static function dataRituals(): iterable
+    public static function dataRituals(): iterable
     {
         $ritualA = new Ritual('A');
 

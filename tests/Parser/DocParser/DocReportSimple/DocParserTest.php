@@ -20,7 +20,7 @@ use PHPUnit\Framework\TestCase;
 class DocParserTest extends TestCase
 {
     private DocParser $docParser;
-    private GeoPointRepository $geoPointRepository;
+    private GeoPointRepository|MockObject $geoPointRepository;
 
     public function setUp(): void
     {

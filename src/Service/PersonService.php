@@ -656,7 +656,7 @@ class PersonService
     /**
      * @param string $content
      * @param string $additionalNotes
-     * @param null $isMusician
+     * @param bool|null $isMusician
      * @param int|null $yearReport
      * @param string|null $separator
      * @return array<InformantDto>
@@ -664,7 +664,7 @@ class PersonService
     public function getInformants(
         string $content,
         string $additionalNotes = '',
-        $isMusician = null,
+        ?bool $isMusician = null,
         ?int $yearReport = null,
         ?string $separator = null,
     ): array {

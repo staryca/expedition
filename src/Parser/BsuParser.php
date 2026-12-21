@@ -186,7 +186,7 @@ readonly class BsuParser
             $reportBlockDataDto->description = isset($dto->dc['DC.title']) ? trim($dto->dc['DC.title']) : '';
             $reportBlockDataDto->additional['code'] = $dto->id;
             $reportBlockDataDto->additional['source_url'] = 'https://elib.bsu.by/handle/123456789/' . $dto->id;
-            $reportBlockDataDto->files = $dto->files ?? [];
+            $reportBlockDataDto->files = $dto->files;
             foreach ($reportBlockDataDto->files as $key => $file) {
                 $reportBlockDataDto->files[$key]['full_path'] = 'https://elib.bsu.by' . $file['filename'];
             }
