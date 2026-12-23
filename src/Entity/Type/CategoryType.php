@@ -9,6 +9,7 @@ class CategoryType
     public const int KARAHOD = 10;
     public const int DANCE = 20;
     public const int QUADRILLE = 21;
+    public const int KRUTUHA = 24;
     public const int DANCE_GAME = 25;
     public const int CHORUSES = 26;
     public const int MELODY = 27;
@@ -38,6 +39,7 @@ class CategoryType
         self::KARAHOD => 'карагод',
         self::DANCE => 'танец',
         self::QUADRILLE => 'кадрыля',
+        self::KRUTUHA => 'крутуха',
         self::DANCE_GAME => 'танец-гульня',
         self::CHORUSES => 'прыпеўкі',
         self::MELODY => 'найгрыш',
@@ -67,6 +69,7 @@ class CategoryType
         self::KARAHOD => 'карагоды',
         self::DANCE => 'танцы',
         self::QUADRILLE => 'кадрылі',
+        self::KRUTUHA => 'крутухі',
         self::DANCE_GAME => 'танцы-гульні',
         self::CHORUSES => null,
         self::MELODY => 'найгрышы',
@@ -124,6 +127,11 @@ class CategoryType
             'звесткі пра гарманіста',
             'зьвесткі пра інфарманта',
             'зьвесткі пра інфарматара',
+            'звесткі з вопісу',
+            'звесткі з падкасетніка',
+            'звесткі пра інфарматарку',
+            'звесткі пра перазапіс',
+            'звесткі пра песні',
         ],
         self::ABOUT_OTHER_INFORMANTS => ['зьвесткі пра іншых інфармантаў'],
         self::CHANGE_INFORMANTS => [
@@ -214,6 +222,7 @@ class CategoryType
 
     public const array TYPES_WITH_DANCES = [
         self::DANCE,
+        self::KRUTUHA,
         self::MELODY,
         self::ABOUT_DANCES,
         self::DANCE_MOVEMENTS,
@@ -236,6 +245,7 @@ class CategoryType
         self::KARAHOD => ['карагоды', 'веснавыя карагоды'],
         self::DANCE => ['танцы'],
         self::QUADRILLE => ['кадрыля'],
+        self::KRUTUHA => ['крутуха'],
         self::DANCE_GAME => ['танец-гульня'],
         self::CHORUSES => ['прыпеўкі'],
         self::MELODY => ['найгрыш'],
@@ -270,6 +280,7 @@ class CategoryType
         self::KARAHOD => ['#традыцыйнытанец', '#беларускінароднытанец', '#карагод', '#гуртавытанец', '#абрад', '#фальклорБеларусі', '#МіколаКозенка', '#традиционныйтанец', '#белорусскийнародныйтанец', '#хоровод', '#обряд', '#народнаякультурабелорусов', '#фольклорБеларуси', '#НиколайКозенко', '#traditionalculture', '#traditionaldance', '#socialdancing', '#Belarusianfolklore', '#archiukozenka'],
         self::DANCE => ['#традыцыйнытанец', '#беларускінароднытанец', '#побытавытанец', '#фальклорБеларусі', '#МіколаКозенка', '#традиционныйтанец', '#белорусскийнародныйтанец', '#бытовойтанец', '#народнаякультурабелорусов', '#фольклорБеларуси', '#НиколайКозенко', '#traditionaldance', '#socialdancing', '#folkmusik', '#Belarusianfolklore', '#archiukozenka'],
         self::QUADRILLE => ['#традыцыйнытанец', '#беларускінароднытанец', '#побытавытанец', '#кадрыля', '#парнагуртавытанец', '#фальклорБеларусі', '#МіколаКозенка', '#традиционныйтанец', '#белорусскийнародныйтанец', '#бытовойтанец', '#кадриль', '#народнаякультурабелорусов', '#фольклорБеларуси', '#НиколайКозенко', '#traditionaldance', '#socialdancing', '#Belarusianfolklore', '#archiukozenka'],
+        self::KRUTUHA => ['#традыцыйнытанец', '#крутуха', '#фальклорБеларусі', '#МіколаКозенка', '#традиционныйтанец', '#народнаякультурабелорусов', '#фольклорБеларуси', '#НиколайКозенко', '#traditionaldance', '#socialdancing', '#folkmusik', '#Belarusianfolklore', '#archiukozenka'],
         self::DANCE_GAME => ['#традыцыйнытанец', '#беларускінароднытанец', '#побытавытанец', '#танецгульня', '#беларускіянародныягульні', '#фальклорБеларусі', '#МіколаКозенка', '#традиционныйтанец', '#белорусскийнародныйтанец', '#бытовойтанец', '#белорусскиенародныеигры', '#народнаякультурабелорусов', '#фольклорБеларуси', '#НиколайКозенко', '#traditionaldance', '#socialdancing', '#Belarusianfolklore', '#archiukozenka'],
         self::CHORUSES => ['#традыцыйнытанец', '#беларускінароднытанец', '#побытавытанец', '#прыпеўкі', '#фальклорБеларусі', '#МіколаКозенка', '#традиционныйтанец', '#белорусскийнародныйтанец', '#бытовойтанец', '#припевки', '#частушки', '#народнаякультурабелорусов', '#фольклорБеларуси', '#НиколайКозенко', '#traditionaldance', '#socialdancing', '#folkmusik', '#traditionalsinging', '#Belarusianfolklore', '#archiukozenka'],
         self::MELODY => ['#традыцыйнытанец', '#беларускінароднытанец', '#побытавытанец', '#вясковыямузыкі', '#танцавальнынайгрыш', '#фальклорБеларусі', '#МіколаКозенка', '#традиционныйтанец', '#белорусскийнародныйтанец', '#бытовойтанец', '#народнаятанцевальнаямузыка', '#деревенскиемузыканты', '#фольклорБеларуси', '#народнаякультурабелорусов', '#НиколайКозенко', '#traditionaldance', '#socialdancing', '#folkmusik', '#traditionalmusik', '#Belarusianfolklore', '#archiukozenka'],
@@ -286,6 +297,7 @@ class CategoryType
     private const array DANCE_TYPES = [
         self::KARAHOD,
         self::DANCE,
+        self::KRUTUHA,
         self::QUADRILLE,
         self::DANCE_GAME,
         self::CHORUSES,
