@@ -36,6 +36,7 @@ use App\Entity\Type\TaskStatus;
 use App\Entity\Type\UserRoleType;
 use App\Entity\User;
 use App\Entity\UserReport;
+use App\Entity\Video;
 use App\Helper\TextHelper;
 use App\Repository\TagRepository;
 use App\Service\LocationService;
@@ -688,6 +689,17 @@ class ReportManager
 
                 $file->addFileMarker($fileMarker);
                 $this->entityManager->persist($fileMarker);
+
+                if ($markerDto->youtubeItem) {
+                    $video = new Video();
+                    $video->setCode($markerDto->youtubeItem->id);
+                    $video->setTitle($markerDto->youtubeItem->title);
+                    $video->setDescription($markerDto->youtubeItem->description);
+                    $video->setPublishAt($markerDto->youtubeItem->publishedAt);
+
+                    $fileMarker->setVideo($video);
+                    $this->entityManager->persist($video);
+                }
             }
         }
 
@@ -841,7 +853,7 @@ class ReportManager
             $marker->category = CategoryType::detectCategory($youtubeItem->title, $youtubeItem->description);
             $marker->name = $youtubeItem->title;
             $marker->notes = $youtubeItem->description;
-            $marker->additional[FileMarkerAdditional::YOUTUBE] = $youtubeItem->id;
+            $marker->youtubeItem = $youtubeItem;
             $marker->others[FileMarkerDto::OTHER_PUBLISH_DATE] = $youtubeItem->publishedAt;
             $marker->blockKey = $blockKey;
             $marker->reportKey = $reportKey;

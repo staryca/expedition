@@ -269,7 +269,7 @@ class VideoKozHandler
                     $marker->dance = $this->danceService->detectDance($videoItem->baseName);
                 }
                 if (!empty($videoItem->youTube)) {
-                    $marker->additional[FileMarkerAdditional::YOUTUBE] = $videoItem->youTube;
+                    $marker->setYoutubeCode($videoItem->youTube);
                 }
                 if (!empty($videoItem->pack)) {
                     $marker->additional[FileMarkerAdditional::DANCE_TYPE] = $videoItem->pack->getName();
@@ -354,13 +354,13 @@ class VideoKozHandler
         $all = 0;
         foreach ($markers as $fileMarker) {
             ++$all;
-            if ((int) $fileMarker->getAdditionalValue(FileMarkerAdditional::STATUS_UPDATED) > 0) {
+            if (true === $fileMarker->getVideo()?->isUpdated()) {
                 ++$updated;
             }
-            if ((int) $fileMarker->getAdditionalValue(FileMarkerAdditional::STATUS_ACTIVE) > 0) {
+            if (true === $fileMarker->getVideo()?->isActive()) {
                 ++$active;
             }
-            if ((int) $fileMarker->getAdditionalValue(FileMarkerAdditional::STATUS_SCHEDULED) > 0) {
+            if (true === $fileMarker->getVideo()?->isScheduled()) {
                 ++$scheduled;
             }
         }
@@ -389,9 +389,9 @@ class VideoKozHandler
                 default => YoutubeService::MAX_LENGTH_DESCRIPTION + $keyOk++,
             };
 
-            $isUpdated = (int) $fileMarker->getAdditionalValue(FileMarkerAdditional::STATUS_UPDATED) > 0;
-            $isActive = (int) $fileMarker->getAdditionalValue(FileMarkerAdditional::STATUS_ACTIVE) > 0;
-            $isScheduled = (int) $fileMarker->getAdditionalValue(FileMarkerAdditional::STATUS_SCHEDULED) > 0;
+            $isUpdated = true === $fileMarker->getVideo()?->isUpdated();
+            $isActive = true === $fileMarker->getVideo()?->isActive();
+            $isScheduled = true === $fileMarker->getVideo()?->isScheduled();
 
             $statuses = [];
             $statuses[] = $isUpdated ? '<i class="bi bi-arrow-clockwise"></i>' : '-';
@@ -399,7 +399,7 @@ class VideoKozHandler
             $statuses[] = $isScheduled ? '<i class="bi bi-stopwatch"></i>' : '-';
 
             $color = '';
-            $isPublished = $fileMarker->getPublishDate()?->isPast();
+            $isPublished = $fileMarker->getVideo()?->getPublishAt()?->isPast();
             if (($isPublished && (!$isUpdated || (!$isActive && !$isScheduled))) || (!$isPublished && $isActive)) {
                 $color = 'danger';
                 ++$errors;
@@ -433,16 +433,16 @@ class VideoKozHandler
 
         $count = 0;
         $date = Carbon::parse(self::PUBLISH_DATE);
-        $markers = $this->fileMarkerRepository->getMarkersWithFullObjects($expedition, [], true);
+        $markers = $this->fileMarkerRepository->getMarkersWithFullObjects($expedition, null, true);
         foreach ($markers as $fileMarker) {
             if ($count < self::AMOUNT_FIRST_VIDEOS) {
-                $fileMarker->setPublish(null);
+                $fileMarker->getVideo()->setPublishAt(null);
             } elseif (self::AMOUNT_PER_DAY > 0) {
                 $num = ($count - self::AMOUNT_FIRST_VIDEOS) % self::AMOUNT_PER_DAY;
                 if (0 === $num) {
                     $date->addDay();
                 }
-                $fileMarker->setPublish($date->clone());
+                $fileMarker->getVideo()->setPublishAt($date->clone());
             }
             ++$count;
         }

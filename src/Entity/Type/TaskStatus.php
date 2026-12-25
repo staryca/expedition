@@ -6,20 +6,20 @@ namespace App\Entity\Type;
 
 class TaskStatus
 {
-    public const NEW = 0;
-    public const TIP = 1;
-    public const QUESTION = 2;
+    public const int NEW = 0;
+    public const int TIP = 1;
+    public const int QUESTION = 2;
 
-    public const DONE = 8;
-    public const CANCELLED = 9;
+    public const int DONE = 8;
+    public const int CANCELLED = 9;
 
-    public const STATUSES = [
+    public const array STATUSES = [
         self::NEW => 'Планы/дзеяньне',
         self::TIP => 'Наводка',
         self::QUESTION => 'Пытаньне',
     ];
 
-    private const ICONS = [
+    private const array ICONS = [
         self::NEW => 'bi-envelope-open-heart',
         self::TIP => 'bi-truck',
         self::QUESTION => 'bi-question-square',

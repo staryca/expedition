@@ -35,13 +35,13 @@
                 File: <b>{{ row.marker.getFile()?.getFullFileName() }}</b>
                 <br><br>
 
-                Publish: <b>{{ row.marker.getPublishDateText() }}</b>
+                Publish: <b>{{ row.marker.getVideo()?.getPublishDateText() }}</b>
                 <br><br>
 
                 Video:
-                {% set youtube = row.marker.getAdditionalYoutube() %}
-                {% if youtube is not empty %}
-                    <a href="{{ row.marker.getAdditionalYoutubeLink() }}" target="_blank">{{ youtube }}</a>
+                {% set video = row.marker.getVideo() %}
+                {% if video is not empty %}
+                    <a href="{{ row.marker.getYoutubeLink() }}" target="_blank">{{ video.getCode() }}</a>
                 {% else %}
                     <i class="bi bi-exclamation-diamond-fill text-danger"></i> Відэа няма
                 {% endif %}
