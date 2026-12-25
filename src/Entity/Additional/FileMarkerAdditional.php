@@ -9,7 +9,6 @@ class FileMarkerAdditional
     // Columns
     public const string LOCAL_NAME = 'localName';
     public const string BASE_NAME = 'baseName';
-    public const string YOUTUBE = 'youtube';
     public const string DANCE_TYPE = 'danceType';
     public const string IMPROVISATION = 'improvisation';
     public const string RITUAL = 'ritual';
@@ -33,11 +32,6 @@ class FileMarkerAdditional
     public const string IMPROVISATION_COMMANDS = 'з камандамі';
     public const string IMPROVISATION_MIKITA_CASE = 'тыпу Мікіта';
     public const string IMPROVISATION_QUADRILLE = 'кадрыльнага тыпу';
-
-    // status fields
-    public const string STATUS_UPDATED = 'statusUpdated';
-    public const string STATUS_ACTIVE = 'statusActive';
-    public const string STATUS_SCHEDULED = 'statusScheduled';
 
     public static function getTradition(string $value): string
     {

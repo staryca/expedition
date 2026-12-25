@@ -119,7 +119,7 @@ class ContentController extends AbstractController
     private function sortMarkers(array &$markers): void
     {
         foreach ($markers as $key => $marker) {
-            if ($marker->getAdditionalYoutube()) {
+            if ($marker->getYoutubeCode()) {
                 unset($markers[$key]);
                 array_unshift($markers, $marker);
             }

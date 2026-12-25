@@ -71,6 +71,7 @@ class ImportVideoKozController extends AbstractController
         $files = $this->videoKozHandler->checkFile(self::FILENAME);
 
         $data = [];
+        $data['file'] = self::FILENAME;
         $data['errors_type'] = [];
         $data['errors_location'] = [];
         $data['errors_date'] = [];
@@ -209,11 +210,11 @@ class ImportVideoKozController extends AbstractController
     {
         $expedition = $this->getExpedition();
 
-        $markers = $this->fileMarkerRepository->getMarkersWithFullObjects($expedition, [FileMarkerAdditional::STATUS_UPDATED => false]);
+        $markers = $this->fileMarkerRepository->getMarkersWithFullObjects($expedition, false);
         $result = ['message' => 'ok', 'all' => 0, 'videos' => 0, 'no_found' => 0, 'updated' => 0, 'items' => []];
         foreach ($markers as $fileMarker) {
             ++$result['all'];
-            $videoId = $fileMarker->getAdditionalYoutube();
+            $videoId = $fileMarker->getYoutubeCode();
             if (empty($videoId)) {
                 continue;
             }
@@ -251,13 +252,13 @@ class ImportVideoKozController extends AbstractController
     {
         $expedition = $this->getExpedition();
 
-        $markers = $this->fileMarkerRepository->getMarkersForPublish($expedition, [FileMarkerAdditional::STATUS_ACTIVE => false]);
+        $markers = $this->fileMarkerRepository->getMarkersForPublish($expedition);
         $result = ['message' => 'ok', 'all' => 0, 'videos' => 0, 'no_found' => 0, 'showed' => 0, 'items' => []];
         foreach ($markers as $fileMarker) {
-            $videoId = $fileMarker->getAdditionalYoutube();
-            if (!empty($videoId)) {
+            $video = $fileMarker->getVideo();
+            if ($video) {
                 try {
-                    $response = $this->youtubeService->showInYouTube($fileMarker);
+                    $response = $this->youtubeService->showInYouTube($video);
                 } catch (Exception | \Google\Exception $e) {
                     $result['message'] = $e->getMessage();
                     break;
@@ -269,7 +270,7 @@ class ImportVideoKozController extends AbstractController
                 } elseif (null !== $response) {
                     ++$result['showed'];
                 }
-                $result['items'][$videoId] = $response;
+                $result['items'][$video->getCode()] = $response;
             }
             ++$result['all'];
         }
@@ -291,7 +292,7 @@ class ImportVideoKozController extends AbstractController
         }
 
         $data = [];
-        $data['id'] = $fileMarker->getAdditionalYoutube();
+        $data['id'] = $fileMarker->getYoutubeCode();
         try {
             $response = $this->youtubeService->updateInYouTube($fileMarker);
         } catch (Exception | \Google\Exception $e) {
@@ -303,7 +304,7 @@ class ImportVideoKozController extends AbstractController
                 $data = ['error' => $response];
             } else {
                 $data = get_object_vars($response);
-                $data['link'] = $fileMarker->getAdditionalYoutubeLink();
+                $data['link'] = $fileMarker->getYoutubeLink();
             }
 
             $this->entityManager->flush();
@@ -324,9 +325,9 @@ class ImportVideoKozController extends AbstractController
         }
 
         $data = [];
-        $data['id'] = $fileMarker->getAdditionalYoutube();
+        $data['id'] = $fileMarker->getYoutubeCode();
         try {
-            $response = $this->youtubeService->showInYouTube($fileMarker);
+            $response = $this->youtubeService->showInYouTube($fileMarker->getVideo());
         } catch (Exception | \Google\Exception $e) {
             $data['error'] = $e->getMessage();
         }
@@ -336,7 +337,7 @@ class ImportVideoKozController extends AbstractController
                 $data = ['error' => $response];
             } else {
                 $data = get_object_vars($response);
-                $data['link'] = $fileMarker->getAdditionalYoutubeLink();
+                $data['link'] = $fileMarker->getYoutubeLink();
             }
 
             $this->entityManager->flush();
@@ -356,10 +357,15 @@ class ImportVideoKozController extends AbstractController
             throw $this->createNotFoundException('The fileMarker does not exist');
         }
 
+        $video = $fileMarker->getVideo();
+        if (!$video) {
+            throw $this->createNotFoundException('The fileMarker has no video');
+        }
+
         $data = [];
-        $data['id'] = $fileMarker->getAdditionalYoutube();
+        $data['id'] = $video->getCode();
         try {
-            $response = $this->youtubeService->scheduledInYouTube($fileMarker);
+            $response = $this->youtubeService->scheduledInYouTube($video);
         } catch (Exception | \Google\Exception $e) {
             $data['error'] = $e->getMessage();
         }
@@ -369,7 +375,7 @@ class ImportVideoKozController extends AbstractController
                 $data = ['error' => $response];
             } else {
                 $data = get_object_vars($response);
-                $data['link'] = $fileMarker->getAdditionalYoutubeLink();
+                $data['link'] = $fileMarker->getYoutubeLink();
             }
 
             $this->entityManager->flush();
@@ -542,7 +548,7 @@ class ImportVideoKozController extends AbstractController
             foreach ($report->getBlocks() as $block) {
                 $count += $block->getFileMarkers()->count();
                 foreach ($block->getFileMarkers() as $fileMarker) {
-                    if ($fileMarker->getPublishDate()?->isPast()) {
+                    if ($fileMarker->getVideo()?->getPublishAt()?->isPast()) {
                         ++$shown;
                     }
                 }
@@ -914,7 +920,8 @@ class ImportVideoKozController extends AbstractController
         }
         foreach ($markers as $key => $marker) {
             /** @var FileMarker $marker */
-            if ($marker->getPublish() && Carbon::now()->isBefore($marker->getPublish())) {
+            $publishAt = $marker->getVideo()?->getPublishAt();
+            if ($publishAt && Carbon::now()->isBefore($publishAt)) {
                 unset($markers[$key]);
             }
         }

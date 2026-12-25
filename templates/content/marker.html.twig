@@ -20,12 +20,12 @@
             {% endif %}
         </h1>
         <div class="row" style="width: 100%; max-width: 560px;">
-            {% set youtube = marker.getAdditionalYoutube() %}
-            {% if youtube is not empty %}
-                {% if marker.isPublished() %}
-                    <iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/{{ youtube }}" title="{{ description }}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            {% set video = marker.getVideo() %}
+            {% if video is not empty %}
+                {% if video.isPublished() %}
+                    <iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/{{ video.getCode() }}" title="{{ description }}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
                 {% else %}
-                    <p><b>Відэа будзе апублікавана {{ marker.getPublishDateText() }}</b>.</p>
+                    <p><b>Відэа будзе апублікавана {{ video.getPublishDateText() }}</b>.</p>
                 {% endif %}
             {% endif %}
         </div>

@@ -109,7 +109,8 @@ class FileMarkerRepository extends ServiceEntityRepository
         }
 
         if ($tillDate) {
-            $qb->andWhere('fm.publish <= :tillDate')
+            $qb->leftJoin('fm.video', 'v');
+            $qb->andWhere('v.publishAt <= :tillDate')
                 ->setParameter('tillDate', $tillDate);
         }
 
@@ -141,11 +142,11 @@ class FileMarkerRepository extends ServiceEntityRepository
 
     /**
      * @param Expedition $expedition
-     * @param array<string, bool> $filterMarkerAdditional
+     * @param bool|null $updated
      * @param bool $random
      * @return array<FileMarker>
      */
-    public function getMarkersWithFullObjects(Expedition $expedition, array $filterMarkerAdditional = [], bool $random = false): array
+    public function getMarkersWithFullObjects(Expedition $expedition, ?bool $updated = null, bool $random = false): array
     {
         $qb = $this->createQueryBuilder('fm')
             ->addSelect('f')
@@ -158,19 +159,20 @@ class FileMarkerRepository extends ServiceEntityRepository
             ->leftJoin('f.reportBlock', 'rb2')
             ->leftJoin('rb.report', 'r')
             ->leftJoin('rb2.report', 'r2')
+            ->leftJoin('fm.video', 'v')
             ->where('r.expedition = :expedition')
             ->orWhere('r2.expedition = :expedition')
             ->setParameter('expedition', $expedition);
 
-        foreach ($filterMarkerAdditional as $field => $value) {
-            $sign = $value ? '> 0' : 'IS NULL';
-            $qb->andWhere("JSON_GET_FIELD_AS_INTEGER(fm.additional, '" . $field . "') " . $sign);
+        if (null !== $updated) {
+            $qb->andWhere('v.updated = :updated')
+                ->setParameter('updated', $updated ? 'TRUE' : 'FALSE');
         }
 
         if ($random) {
             $qb->orderBy('RANDOM()');
         } else {
-            $qb->orderBy('fm.publish', 'ASC');
+            $qb->orderBy('v.publishAt', 'ASC');
         }
 
         return $qb
@@ -180,10 +182,9 @@ class FileMarkerRepository extends ServiceEntityRepository
 
     /**
      * @param Expedition $expedition
-     * @param array<string, bool> $filterMarkerAdditional
      * @return array<FileMarker>
      */
-    public function getMarkersForPublish(Expedition $expedition, array $filterMarkerAdditional = []): array
+    public function getMarkersForPublish(Expedition $expedition): array
     {
         $qb = $this->createQueryBuilder('fm')
             ->leftJoin('fm.reportBlock', 'rb')
@@ -191,16 +192,13 @@ class FileMarkerRepository extends ServiceEntityRepository
             ->leftJoin('f.reportBlock', 'rb2')
             ->leftJoin('rb.report', 'r')
             ->leftJoin('rb2.report', 'r2')
+            ->leftJoin('fm.video', 'v')
             ->where('r.expedition = :expedition')
             ->orWhere('r2.expedition = :expedition')
             ->setParameter('expedition', $expedition);
 
-        foreach ($filterMarkerAdditional as $field => $value) {
-            $sign = $value ? '> 0' : 'IS NULL';
-            $qb->andWhere("JSON_GET_FIELD_AS_INTEGER(fm.additional, '" . $field . "') " . $sign);
-        }
-
-        $qb->andWhere('fm.publish IS NULL');
+        $qb->andWhere('v.active IS FALSE')
+            ->andWhere('v.publishAt IS NULL');
 
         return $qb
             ->getQuery()
@@ -398,12 +396,13 @@ class FileMarkerRepository extends ServiceEntityRepository
             ->leftJoin('rb2.report', 'r2')
             ->leftJoin('r.geoPoint', 'gp')
             ->leftJoin('r2.geoPoint', 'gp2')
-            ->where('fm.publish = :isFuture')
-            ->orderBy('fm.publish', $isFuture ? 'ASC' : 'DESC')
+            ->leftJoin('fm.video', 'v')
+            ->where('v.publishAt = :isFuture')
+            ->orderBy('v.publishAt', $isFuture ? 'ASC' : 'DESC')
             ->addOrderBy('RANDOM()');
 
         $sign = $isFuture ? '>' : '<';
-        $qb->where('fm.publish ' . $sign . ' :isFuture')
+        $qb->where('v.publishAt ' . $sign . ' :isFuture')
             ->setParameter('isFuture', Carbon::now());
 
         if ($amount) {
@@ -435,8 +434,9 @@ class FileMarkerRepository extends ServiceEntityRepository
             ->leftJoin('rb2.report', 'r2')
             ->leftJoin('r.geoPoint', 'gp')
             ->leftJoin('r2.geoPoint', 'gp2')
-            ->where("JSON_GET_FIELD_AS_TEXT(fm.additional, '" . FileMarkerAdditional::YOUTUBE . "') IS NOT NULL")
-            ->andWhere('fm.publish <= :now')
+            ->leftJoin('fm.video', 'v')
+            ->where("v.id IS NOT NULL")
+            ->andWhere('v.publishAt <= :now')
             ->setParameter('now', Carbon::now())
             ->getQuery()
             ->getResult();

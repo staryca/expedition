@@ -25,7 +25,7 @@ readonly class MainHandler
     {
         $videos = [];
         foreach ($markers as $fileMarker) {
-            $videoId = $fileMarker->getAdditionalYoutube();
+            $videoId = $fileMarker->getYoutubeCode();
             if (empty($videoId)) {
                 continue;
             }

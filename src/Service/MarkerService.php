@@ -111,7 +111,7 @@ readonly class MarkerService
      * @param array<string, array<FileMarker>> $markerGroups
      * @return Writer
      * @throws CannotInsertRecord
-     * @throws Exception
+     * @throws Exception|\Throwable
      */
     public function generateCsvFromMarkers(array $markerGroups): Writer
     {

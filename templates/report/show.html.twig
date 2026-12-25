@@ -296,7 +296,7 @@
                                             <span class="badge text-bg-secondary">{{ tag.name }}</span>
                                         {% endfor %}
 
-                                        {% set youtube = marker.getAdditionalValue(constant('App\\Entity\\Additional\\FileMarkerAdditional::YOUTUBE')) %}
+                                        {% set youtube = marker.getYoutubeCode() %}
                                         {% if youtube %}
                                             <a href="https://youtu.be/{{ youtube }}" target="_blank"><i class="bi bi-youtube"></i> глядзець</a>
                                         {% endif %}

@@ -53,13 +53,13 @@
                                         {% endif %}
                                     </td>
                                     <td>
-                                        {% set youtube = marker.getAdditionalYoutube() %}
-                                        {% if youtube is not empty %}
-                                            {% if marker.isPublished() %}
-                                                <img src="https://i.ytimg.com/vi/{{ youtube }}/default.jpg" />
-                                                <a target="_blank" href="{{ marker.getAdditionalYoutubeLink() }}">Глядзець</a>
+                                        {% set video = marker.getVideo() %}
+                                        {% if video is not empty %}
+                                            {% if video.isPublished() %}
+                                                <img src="https://i.ytimg.com/vi/{{ video.getCode() }}/default.jpg" />
+                                                <a target="_blank" href="{{ marker.getYoutubeLink() }}">Глядзець</a>
                                             {% else %}
-                                                <p>Будзе апублікавана {{ marker.getPublishDateText() }}</p>
+                                                <p>Будзе апублікавана {{ video.getPublishDateText() }}</p>
                                             {% endif %}
                                         {% endif %}
 

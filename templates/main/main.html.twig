@@ -136,20 +136,20 @@
                                 {% set report = marker.getReport() %}
                                 <div class="col col-lg-4 col-sm-6 px-sm-3 px-0">
                                     <div class="card product-card portrait round">
-                                        {% set youtube = marker.getAdditionalYoutube() %}
-                                        {% if youtube is not empty %}
-                                            {% if marker.isPublished() %}
-                                                <a target="_blank" href="{{ marker.getAdditionalYoutubeLink() }}" class="waves-effect hidden-link">
+                                        {% set video = marker.getVideo() %}
+                                        {% if video is not empty %}
+                                            {% if video.isPublished() %}
+                                                <a target="_blank" href="{{ marker.getYoutubeLink() }}" class="waves-effect hidden-link">
                                                 </a>
                                                 <div class="figure">
-                                                    <div class="responsive-img" style="background-image:url(https://i.ytimg.com/vi/{{ youtube }}/0.jpg);">
+                                                    <div class="responsive-img" style="background-image:url(https://i.ytimg.com/vi/{{ video.getCode() }}/0.jpg);">
                                                     </div>
                                                 </div>
                                             {% else %}
                                                 <div class="figure">
                                                     <svg aria-label="" class="bd-placeholder-img card-img-top" height="270" preserveAspectRatio="xMidYMid slice" role="img" width="100%" xmlns="http://www.w3.org/2000/svg">
                                                         <rect width="100%" height="100%" fill="#55595c"></rect>
-                                                        <text x="20%" y="50%" fill="#eceeef" dy=".3em">Відэа будзе апублікавана {{ marker.getPublishDateText() }}</text>
+                                                        <text x="20%" y="50%" fill="#eceeef" dy=".3em">Відэа будзе апублікавана {{ video.getPublishDateText() }}</text>
                                                     </svg>
                                                 </div>
                                             {% endif %}

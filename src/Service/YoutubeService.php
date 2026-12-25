@@ -9,6 +9,7 @@ use App\Entity\Additional\FileMarkerAdditional;
 use App\Entity\FileMarker;
 use App\Entity\Informant;
 use App\Entity\Type\CategoryType;
+use App\Entity\Video;
 use App\Helper\TextHelper;
 use App\Repository\FileMarkerRepository;
 use App\Repository\UserRepository;
@@ -338,12 +339,16 @@ class YoutubeService
         // Other YouTube link by place
         $linkKey = $fileMarker->getReport()->getMiddleGeoPlace();
         $linkPlaceMarker = isset($this->markersByPlace[$linkKey])
-            ? self::getRandomMarker($this->markersByPlace[$linkKey], [$fileMarker->getId()], $fileMarker->getPublishDate())
+            ? self::getRandomMarker(
+                $this->markersByPlace[$linkKey],
+                [$fileMarker->getId()],
+                $fileMarker->getVideo()?->getPublishAt()
+            )
             : null;
-        if ($linkPlaceMarker && !empty($linkPlaceMarker->getAdditionalYoutubeLink())) {
+        if ($linkPlaceMarker && !empty($linkPlaceMarker->getYoutubeLink())) {
             $descriptionLink = $linkPlaceMarker->getAdditionalLocalNameWithCategory();
             $descriptionLink .= ' адсюль жа (' . $linkPlaceMarker->getReport()->getShortGeoPlace(true) . ')';
-            $descriptionLink .= ': ' . $linkPlaceMarker->getAdditionalYoutubeLink();
+            $descriptionLink .= ': ' . $linkPlaceMarker->getYoutubeLink();
             $descriptionLinks[] = $descriptionLink;
         }
 
@@ -353,15 +358,15 @@ class YoutubeService
             ? self::getRandomMarker(
                 $this->markersByType[$linkKey],
                 [$fileMarker->getId(), $linkPlaceMarker?->getId()],
-                $fileMarker->getPublishDate()
+                $fileMarker->getVideo()?->getPublishAt()
             )
             : null;
-        if ($linkTypeMarker && !empty($linkTypeMarker->getAdditionalYoutubeLink())) {
+        if ($linkTypeMarker && !empty($linkTypeMarker->getYoutubeLink())) {
             $descriptionLink = $linkTypeMarker->getAdditionalLocalNameWithCategory();
             if ($linkTypeMarker->getReport()->getId() !== $fileMarker->getReport()->getId()) {
                 $descriptionLink .= ', ' . $linkTypeMarker->getReport()->getMiddleGeoPlace(false);
             }
-            $descriptionLink .= ': ' . $linkTypeMarker->getAdditionalYoutubeLink();
+            $descriptionLink .= ': ' . $linkTypeMarker->getYoutubeLink();
             $descriptionLinks[] = $descriptionLink;
         }
         if (!empty($descriptionLinks) && $isFull) {
@@ -424,20 +429,20 @@ class YoutubeService
     {
         $youtube = $this->getYoutubeService();
 
-        $videoId = $fileMarker->getAdditionalYoutube();
-        if (empty($videoId)) {
+        $video = $fileMarker->getVideo();
+        if (empty($video)) {
             return 'No video item';
         }
 
-        $listResponse = $youtube->videos->listVideos('snippet', ['id' => $videoId]);
+        $listResponse = $youtube->videos->listVideos('snippet', ['id' => $video->getCode()]);
         if (null === $listResponse) {
             return null;
         }
         if (0 === count($listResponse->getItems())) {
             return 'No videos found. Check out the list of available videos.';
         }
-        $video = $listResponse->getItems()[0];
-        $snippet = $video->getSnippet();
+        $videoItem = $listResponse->getItems()[0];
+        $snippet = $videoItem->getSnippet();
 
         $title = $this->getTitle($fileMarker, false);
         $snippet->setTitle($title);
@@ -446,10 +451,10 @@ class YoutubeService
         $description = $this->getDescription($fileMarker);
         $snippet->setDescription($this->fixDescription($description));
 
-        $result = $youtube->videos->update('snippet', $video);
+        $result = $youtube->videos->update('snippet', $videoItem);
 
         if (!is_string($result)) {
-            $fileMarker->addAdditional(FileMarkerAdditional::STATUS_UPDATED, '1');
+            $video->setUpdated(true);
         }
 
         return $result;
@@ -459,15 +464,11 @@ class YoutubeService
      * @throws Exception
      * @throws \Google\Exception
      */
-    public function scheduledInYouTube(FileMarker $fileMarker): mixed
+    public function scheduledInYouTube(Video $video): mixed
     {
         $youtube = $this->getYoutubeService();
 
-        $videoId = $fileMarker->getAdditionalYoutube();
-        if (empty($videoId)) {
-            return 'No video item';
-        }
-
+        $videoId = $video->getCode();
         $listResponse = $youtube->videos->listVideos('status', ['id' => $videoId]);
         if (null === $listResponse) {
             return null;
@@ -476,16 +477,16 @@ class YoutubeService
             return 'No videos found. Check out the list of available videos.';
         }
 
-        $video = $listResponse->getItems()[0];
-        $status = $video->getStatus();
-        $publishAt = $fileMarker->getPublishDate();
+        $videoItem = $listResponse->getItems()[0];
+        $status = $videoItem->getStatus();
+        $publishAt = $video->getPublishAt();
         $status->setPublishAt($publishAt?->addHours(3)->format('Y-m-d\TH:i:s.v\Z'));
         $status->setPrivacyStatus($publishAt ? 'private' : 'unlisted');
 
-        $result = $youtube->videos->update('status', $video);
+        $result = $youtube->videos->update('status', $videoItem);
 
         if (!is_string($result)) {
-            $fileMarker->addAdditional(FileMarkerAdditional::STATUS_SCHEDULED, '1');
+            $video->setScheduled(true);
         }
 
         return $result;
@@ -495,15 +496,11 @@ class YoutubeService
      * @throws Exception
      * @throws \Google\Exception
      */
-    public function showInYouTube(FileMarker $fileMarker): mixed
+    public function showInYouTube(Video $video): mixed
     {
         $youtube = $this->getYoutubeService();
 
-        $videoId = $fileMarker->getAdditionalYoutube();
-        if (empty($videoId)) {
-            return 'No video item';
-        }
-
+        $videoId = $video->getCode();
         $listResponse = $youtube->videos->listVideos('status', ['id' => $videoId]);
         if (null === $listResponse) {
             return null;
@@ -512,14 +509,14 @@ class YoutubeService
             return 'No videos found. Check out the list of available videos.';
         }
 
-        $video = $listResponse->getItems()[0];
-        $status = $video->getStatus();
+        $videoItem = $listResponse->getItems()[0];
+        $status = $videoItem->getStatus();
         $status->setPrivacyStatus('public');
 
-        $result = $youtube->videos->update('status', $video);
+        $result = $youtube->videos->update('status', $videoItem);
 
         if (!is_string($result)) {
-            $fileMarker->addAdditional(FileMarkerAdditional::STATUS_ACTIVE, '1');
+            $video->setActive(true);
         }
 
         return $result;
@@ -531,7 +528,7 @@ class YoutubeService
     private function createLinks(array $markers): void
     {
         foreach ($markers as $marker) {
-            if (!empty($marker->getAdditionalYoutube())) {
+            if (!empty($marker->getYoutubeCode())) {
                 $this->markersByPlace[$marker->getReport()->getMiddleGeoPlace()][] = $marker;
                 $this->markersByType[self::getLinkKey($marker)][] = $marker;
             }
@@ -557,19 +554,22 @@ class YoutubeService
         shuffle($array);
 
         foreach ($array as $marker) {
-            if (!$publishDate && $marker->getPublish()) {
-                continue;
-            }
-            if ($publishDate && $marker->getPublish() > $publishDate) {
-                continue;
-            }
             if (in_array($marker->getId(), $exceptIds)) {
                 continue;
             }
 
-            if (!empty($marker->getAdditionalYoutube())) {
-                return $marker;
+            $video = $marker->getVideo();
+            if (!$video) {
+                continue;
             }
+            if (!$publishDate && $video->getPublishAt()) {
+                continue;
+            }
+            if ($publishDate && $video->getPublishAt() > $publishDate) {
+                continue;
+            }
+
+            return $marker;
         }
 
         return null;
@@ -588,7 +588,7 @@ class YoutubeService
 
         $videoIds = [];
         foreach ($markers as $marker) {
-            $videoId = $marker->getAdditionalYoutube();
+            $videoId = $marker->getYoutubeCode();
             if (empty($videoId)) {
                 continue;
             }
@@ -801,8 +801,7 @@ class YoutubeService
             $list = $youtube->search->listSearch('id,snippet', $queryParams);
 
             foreach ($list->getItems() as $item) {
-                $youtubeItem = new YoutubeItemDto();
-                $youtubeItem->id = $item->getId()->videoId;
+                $youtubeItem = new YoutubeItemDto($item->getId()->videoId);
                 $youtubeItem->title = $item->getSnippet()->getTitle();
                 $youtubeItem->description = $item->getSnippet()->getDescription();
 

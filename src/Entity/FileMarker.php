@@ -10,7 +10,6 @@ use App\Entity\Additional\FileMarkerAdditional;
 use App\Entity\Type\CategoryType;
 use App\Helper\TextHelper;
 use App\Repository\FileMarkerRepository;
-use Carbon\Carbon;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
@@ -68,11 +67,15 @@ class FileMarker
     #[ORM\Column(nullable: true)]
     private ?array $additional = null;
 
+    // todo: remove (in Video table)
     #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
     private ?\DateTime $publish = null;
 
     #[ORM\ManyToOne]
     private ?Dance $dance = null;
+
+    #[ORM\OneToOne(mappedBy: 'marker', cascade: ['persist', 'remove'])]
+    private ?Video $video = null;
 
     public function __construct()
     {
@@ -314,14 +317,14 @@ class FileMarker
         return $this->getAdditionalValue(FileMarkerAdditional::DANCE_TYPE);
     }
 
-    public function getAdditionalYoutube(): string
+    public function getYoutubeCode(): ?string
     {
-        return $this->getAdditionalValue(FileMarkerAdditional::YOUTUBE);
+        return $this->getVideo()?->getCode();
     }
 
-    public function getAdditionalYoutubeLink(): string
+    public function getYoutubeLink(): string
     {
-        $id = trim($this->getAdditionalYoutube());
+        $id = trim($this->getYoutubeCode());
 
         return empty($id) ? '' : 'https://www.youtube.com/watch?v=' . $id;
     }
@@ -357,35 +360,6 @@ class FileMarker
         return $this->getSomeReportBlock()?->getReport();
     }
 
-    public function getPublish(): ?\DateTime
-    {
-        return $this->publish;
-    }
-
-    public function getPublishDate(): ?Carbon
-    {
-        return $this->publish ? Carbon::parse($this->publish) : null;
-    }
-
-    public function getPublishDateText(): string
-    {
-        return $this->publish ? $this->publish->format('d.m.Y') : 'manual';
-    }
-
-    public function isPublished(): bool
-    {
-        $date = $this->getPublishDate();
-
-        return null === $date || $date->isPast();
-    }
-
-    public function setPublish(?\DateTime $publish): static
-    {
-        $this->publish = $publish;
-
-        return $this;
-    }
-
     public function getDance(): ?Dance
     {
         return $this->dance;
@@ -394,6 +368,23 @@ class FileMarker
     public function setDance(?Dance $dance): static
     {
         $this->dance = $dance;
+
+        return $this;
+    }
+
+    public function getVideo(): ?Video
+    {
+        return $this->video;
+    }
+
+    public function setVideo(Video $video): static
+    {
+        // set the owning side of the relation if necessary
+        if ($video->getMarker() !== $this) {
+            $video->setMarker($this);
+        }
+
+        $this->video = $video;
 
         return $this;
     }
