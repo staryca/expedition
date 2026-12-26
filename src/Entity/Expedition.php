@@ -9,6 +9,7 @@ use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
 use App\Repository\ExpeditionRepository;
+use Carbon\Carbon;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
@@ -101,6 +102,15 @@ class Expedition
         return $this->startDate;
     }
 
+    public function getMinDate(): Carbon
+    {
+        if ($this->getStartDate() !== null) {
+            return Carbon::instance($this->getStartDate());
+        }
+
+        return Carbon::now()->subYears(30);
+    }
+
     public function setStartDate(?\DateTimeInterface $startDate): static
     {
         $this->startDate = $startDate;
@@ -111,6 +121,15 @@ class Expedition
     public function getEndDate(): ?\DateTimeInterface
     {
         return $this->endDate;
+    }
+
+    public function getMaxDate(): Carbon
+    {
+        if ($this->getEndDate() !== null) {
+            return Carbon::instance($this->getEndDate());
+        }
+
+        return Carbon::now();
     }
 
     public function setEndDate(?\DateTimeInterface $endDate): static

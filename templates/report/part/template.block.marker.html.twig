@@ -7,6 +7,10 @@
                 data-index="MARKER_ID" data-block="BLOCK_INDEX"><i class="bi bi-pencil-square"></i></button>
         <button type="button" class="btn btn-danger" id="editBlock_BLOCK_INDEX_Marker_MARKER_ID_Remove"
                 data-index="MARKER_ID" data-block="BLOCK_INDEX">Выдаліць</button>
+        <span class="MARKER_VIDEO_SHOW">
+            <i class="bi bi-youtube text-danger"></i>
+            <a href="https://www.youtube.com/watch?v=MARKER_VIDEO" target="_blank">паглядзець</a>
+        </span>
     </p>
 </div>
 
@@ -65,7 +69,7 @@
         })
     }
 
-    function showMarkerBlock(isShow, blockIndex, subBlockName, id, category, name, tags, notes) {
+    function showMarkerBlock(isShow, blockIndex, subBlockName, id, category, name, tags, notes, video) {
         let html = document.getElementById('createNewMarkerTemplate').innerHTML
         html = html.replaceAll('BLOCK_INDEX', blockIndex)
         html = html.replaceAll('MARKER_ID', '' + id)
@@ -73,6 +77,12 @@
         html = html.replaceAll('MARKER_CATEGORY', cat)
         html = html.replaceAll('MARKER_NAME', name)
         html = html.replaceAll('MARKER_NOTES', notes)
+        if (video.length == 0) {
+            html = html.replaceAll('MARKER_VIDEO_SHOW', 'invisible')
+        } else {
+            html = html.replaceAll('MARKER_VIDEO_SHOW', 'visible')
+            html = html.replaceAll('MARKER_VIDEO', video)
+        }
 
         let htmlTags = ''
         let tagTemplate = document.getElementById('createNewMarkerTemplate').querySelector('span.item-tag')

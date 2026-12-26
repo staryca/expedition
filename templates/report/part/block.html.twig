@@ -138,7 +138,7 @@
             <script type="application/javascript">
                 showMarkerBlock(true, '{{ blockIndex }}', 'Markers', '{{ marker.id }}',
                     '{{ marker.getCategoryName() }}', '{{ marker.name }}', {{ marker.getTagNames()|json_encode|raw }},
-                    '{{ marker.notes }}'
+                    '{{ marker.notes }}', '{{ marker.video?.getCode() }}'
                 )
             </script>
         {% endfor %}
@@ -167,7 +167,7 @@
                 <script type="application/javascript">
                     showMarkerBlock(true, '{{ blockIndex }}', 'Episodes', '{{ marker.id }}',
                         '{{ marker.getCategoryName() }}', '{{ marker.name }}', {{ marker.getTagNames()|json_encode|raw }},
-                        '{{ marker.notes }}'
+                        '{{ marker.notes }}', '{{ marker.video?.getCode() }}'
                     )
                 </script>
             {% endfor %}

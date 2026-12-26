@@ -798,11 +798,17 @@ class YoutubeService
         $amountItems = 1;
         $count = 0;
         while ($count < $amountItems) {
-            $list = $youtube->search->listSearch('id,snippet', $queryParams);
+            $list = $youtube->search->listSearch('id', $queryParams);
 
+            $videoIds = [];
             foreach ($list->getItems() as $item) {
-                $youtubeItem = new YoutubeItemDto($item->getId()->videoId);
-                $youtubeItem->title = $item->getSnippet()->getTitle();
+                $videoIds[] = $item->getId()->videoId;
+            }
+
+            $list = $youtube->videos->listVideos('id,snippet', ['id' => implode(',', $videoIds)]);
+            foreach ($list->getItems() as $item) {
+                $youtubeItem = new YoutubeItemDto($item->getId());
+                $youtubeItem->title = html_entity_decode($item->getSnippet()->getTitle());
                 $youtubeItem->description = $item->getSnippet()->getDescription();
 
                 $publishedAt = $item->getSnippet()->getPublishedAt();
