@@ -59,6 +59,9 @@ if (reportSaveAction) {
         if (formDataObj.geoPoint === '') {
             formDataObj.geoPoint = null
         }
+        if (formDataObj.dateAction === '') {
+            delete formDataObj.dateAction
+        }
 
         sendRequest(
             window.location.origin + '/api/reports' + (isNew ? '' : '/' + id),

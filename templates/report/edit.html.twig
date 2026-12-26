@@ -73,7 +73,7 @@
 
         <hr >
         {% if report.id %}
-            <a class="" href="{{ path('report_show', {id: report.id}) }}" title="Паглядзець гэтую справаздачу"><i class="bi bi-bi-eye-fill"></i></a>
+            <a class="" href="{{ path('report_show', {id: report.id}) }}" title="Паглядзець гэту справаздачу"><i class="bi bi-bi-eye-fill"></i></a>
         {% endif %}
         <a class="" data-bs-toggle="modal" data-bs-target="#toNewReport" title="Дадаць новую справаздачу"><i class="bi bi-file-earmark-plus"></i></a>
     </div>
@@ -107,15 +107,17 @@
                     <div class="input-group mb-3">
                         {% if report.dateAction %}
                             {% set date = report.dateAction %}
+                        {% elseif report.expedition.getStartDate() %}
+                            {% set date = report.expedition.getMaxDate() %}
                         {% else %}
-                            {% set date = "now" %}
+                            {% set date = "" %}
                         {% endif %}
                         <label class="input-group-text" for="newReportDate">Дата даследваньня</label>
                         <input type="date" class="form-control" id="newReportDate" required
                                name="dateAction"
-                               value="{{ date|date("Y-m-d") }}"
-                               max="{{ date|date("Y-m-d") }}"
-                               min="{{ date|date_modify("-20 days")|date("Y-m-d") }}">
+                               value="{% if date is not empty %}{{ date|date("Y-m-d") }}{% endif %}"
+                               max="{{ report.expedition.getMinDate()|date("Y-m-d") }}"
+                               min="{{ report.expedition.getMaxDate()|date("Y-m-d") }}">
                     </div>
 
                     <div class="input-group mb-3">
