@@ -6,7 +6,9 @@ namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
 use App\Entity\Type\FileType;
+use App\Entity\Type\FileStatus;
 use App\Repository\FileRepository;
+use Carbon\Carbon;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
@@ -27,14 +29,23 @@ class File
     #[ORM\ManyToOne(inversedBy: 'files')]
     private ?ReportBlock $reportBlock = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
-    private ?string $filename = null;
+    #[ORM\Column(name: 'name', length: 255, nullable: true)]
+    private ?string $name = null;
 
     #[ORM\Column(length: 300, nullable: true)]
     private ?string $path = null;
 
     #[ORM\Column]
-    private ?int $type = null;
+    private int $type;
+
+    #[ORM\Column(type: Types::SMALLINT)]
+    private int $status = FileStatus::NEED_CHECK;
+
+    #[ORM\Column(type: 'carbon', nullable: true)]
+    private ?Carbon $publishAt = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $title = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $comment = null;
@@ -68,10 +79,20 @@ class File
     #[ORM\Column(nullable: true)]
     private ?array $additional = null;
 
-    public function __construct()
+    #[ORM\Column(nullable: true)]
+    private ?bool $updated = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?bool $active = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?bool $scheduled = null;
+
+    public function __construct(int $type)
     {
         $this->fileMarkers = new ArrayCollection();
         $this->tags = new ArrayCollection();
+        $this->type = $type;
     }
 
     public function getId(): ?int
@@ -79,19 +100,19 @@ class File
         return $this->id;
     }
 
-    public function getFilename(): ?string
+    public function getName(): ?string
     {
-        return $this->filename;
+        return $this->name;
     }
 
-    public function setFilename(?string $filename): static
+    public function setName(?string $name): static
     {
-        $this->filename = $filename;
+        $this->name = $name;
 
         return $this;
     }
 
-    public function getType(): ?int
+    public function getType(): int
     {
         return $this->type;
     }
@@ -101,11 +122,53 @@ class File
         return FileType::TYPE_VIRTUAL_CONTENT_LIST === $this->type;
     }
 
-    public function setType(int $type): static
+    public function isYoutube(): bool
     {
-        $this->type = $type;
+        return FileType::TYPE_YOUTUBE === $this->type;
+    }
+
+    public function getStatus(): int
+    {
+        return $this->status;
+    }
+
+    public function setStatus(int $status): void
+    {
+        $this->status = $status;
+    }
+
+    public function getPublishAt(): ?Carbon
+    {
+        return $this->publishAt;
+    }
+
+    public function isPublished(): bool
+    {
+        $date = $this->getPublishAt();
+
+        return null === $date || $date->isPast();
+    }
+
+    public function getPublishDateText(): string
+    {
+        return $this->publishAt ? $this->publishAt->format('d.m.Y') : 'manual';
+    }
+
+    public function setPublishAt(?Carbon $publishAt): static
+    {
+        $this->publishAt = $publishAt;
 
         return $this;
+    }
+
+    public function getTitle(): ?string
+    {
+        return $this->title;
+    }
+
+    public function setTitle(?string $title): void
+    {
+        $this->title = $title;
     }
 
     public function getComment(): ?string
@@ -134,7 +197,7 @@ class File
 
     public function getFullFileName(): string
     {
-        return ($this->path ? $this->path . '/' : '') . ($this->filename ?? '');
+        return ($this->path ? $this->path . '/' : '') . ($this->name ?? '');
     }
 
     public function isProcessed(): ?bool
@@ -173,19 +236,6 @@ class File
     {
         if (!$this->fileMarkers->contains($fileMarker)) {
             $this->fileMarkers->add($fileMarker);
-            $fileMarker->setFile($this);
-        }
-
-        return $this;
-    }
-
-    public function removeFileMarker(FileMarker $fileMarker): static
-    {
-        if ($this->fileMarkers->removeElement($fileMarker)) {
-            // set the owning side to null (unless already changed)
-            if ($fileMarker->getFile() === $this) {
-                $fileMarker->setFile(null);
-            }
         }
 
         return $this;
@@ -271,6 +321,42 @@ class File
     public function setAdditional(?array $additional): static
     {
         $this->additional = $additional;
+
+        return $this;
+    }
+
+    public function isUpdated(): ?bool
+    {
+        return $this->updated;
+    }
+
+    public function setUpdated(?bool $updated): static
+    {
+        $this->updated = $updated;
+
+        return $this;
+    }
+
+    public function isActive(): ?bool
+    {
+        return $this->active;
+    }
+
+    public function setActive(?bool $active): static
+    {
+        $this->active = $active;
+
+        return $this;
+    }
+
+    public function isScheduled(): ?bool
+    {
+        return $this->scheduled;
+    }
+
+    public function setScheduled(?bool $scheduled): static
+    {
+        $this->scheduled = $scheduled;
 
         return $this;
     }

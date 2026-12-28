@@ -14,6 +14,7 @@ use App\Parser\Columns\VideoKozColumns;
 use App\Repository\PackRepository;
 use App\Service\LocationService;
 use App\Service\PersonService;
+use App\Service\YoutubeService;
 use Carbon\Carbon;
 use League\Csv\Exception;
 use League\Csv\InvalidArgument;
@@ -42,31 +43,25 @@ class VideoParser extends BaseParser
      * @throws Exception
      * @throws InvalidArgument
      */
-    public function parseFromTable(string $content): array
+    public function parseFilesFromTable(string $content): array
     {
         /** @var array<FileDto> $files */
         $files = [];
-        $key = -1;
-        $count = 0;
 
         $csv = $this->getCsvReader($content);
         $header = $csv->getHeader();
         foreach ($csv->getRecords($header) as $record) {
-            ++$count;
             $filename = $record[VideoKozColumns::FILENAME];
             [$filename] = TextHelper::getNotes($filename);
-            if ('' === $filename) {
-                continue;
-            }
+
             if ('0' === $record[VideoKozColumns::VISIBLE]) {
                 continue;
             }
 
-            if ($key < 0 || $files[$key]->getFilename() !== $filename) {
-                ++$key;
-                $files[$key] = new FileDto($filename);
-                $files[$key]->type = FileType::TYPE_VIDEO;
-            }
+            $file = new FileDto('');
+            $file->path = $filename;
+            $file->name = (string)YoutubeService::getYoutubeCode(self::getValue($record, VideoKozColumns::YOUTUBE));
+            $file->type = FileType::TYPE_YOUTUBE;
 
             $videoDto = new VideoItemDto();
             $number = self::getValue($record, VideoKozColumns::NUMBER);
@@ -75,7 +70,6 @@ class VideoParser extends BaseParser
             $videoDto->category = CategoryType::findId($record[VideoKozColumns::TYPE_RECORD], '');
             $videoDto->baseName = self::getValue($record, VideoKozColumns::BASE_NAME);
             $videoDto->localName = $record[VideoKozColumns::LOCAL_NAME] ?? null;
-            $videoDto->youTube = $this->getYoutube(self::getValue($record, VideoKozColumns::YOUTUBE));
             $videoDto->pack = $this->packRepository->getPackByName(
                 self::getValue($record, VideoKozColumns::TYPE_DANCE)
             );
@@ -108,7 +102,7 @@ class VideoParser extends BaseParser
                     'Bad location "%s" and Map index "%s", row #%d: %s',
                     $location->getFullBeName(),
                     $geoPointId,
-                    $count,
+                    count($files) + 1,
                     implode(';', $record)
                 ));
             }
@@ -144,12 +138,18 @@ class VideoParser extends BaseParser
                     try {
                         $videoDto->dateAction = Carbon::createFromFormat('d.m.Y', $dateAction);
                     } catch (\Exception $e) {
-                        throw new \Exception(sprintf('Bad date "%s", row #%d: %s', $dateAction, $count, implode(';', $record)));
+                        throw new \Exception(sprintf(
+                            'Bad date "%s", row #%d: %s',
+                            $dateAction,
+                            count($files) + 1,
+                            implode(';', $record)
+                        ));
                     }
                 }
             }
 
-            $files[$key]->videoItems[] = $videoDto;
+            $file->video = $videoDto;
+            $files[] = $file;
         }
 
         return $files;
@@ -171,7 +171,6 @@ class VideoParser extends BaseParser
         $videoDto->category = CategoryType::findId($title, '');
         $videoDto->baseName = null;
         $videoDto->localName = $title;
-        $videoDto->youTube = $videoId;
         $videoDto->pack = null;
         $videoDto->improvisation = null;
         $videoDto->ritual = null;
@@ -181,30 +180,5 @@ class VideoParser extends BaseParser
         $videoDto->texts = null;
 
         return $videoDto;
-    }
-
-    private function getYoutube(?string $text): ?string
-    {
-        if (empty($text)) {
-            return null;
-        }
-
-        $parts = parse_url($text);
-
-        if (!isset($parts['host'])) {
-            return $parts['path'] ?? null;
-        }
-
-        if ('www.youtube.com' === $parts['host']) {
-            parse_str($parts['query'], $params);
-
-            return $params['v'] ?? null;
-        }
-
-        if ('youtu.be' === $parts['host']) {
-            return mb_substr($parts['path'], 1);
-        }
-
-        return null;
     }
 }

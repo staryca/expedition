@@ -14,6 +14,7 @@ class FileType
     public const int TYPE_SCAN_ANY = 5;
     public const int TYPE_WORD = 6;
     public const int TYPE_XML = 7;
+    public const int TYPE_YOUTUBE = 30;
     public const int TYPE_OTHER = 99;
     // For new types need add converter to SubjectType!
 

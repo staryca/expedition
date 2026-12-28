@@ -29,7 +29,7 @@ class FileMarker
 
     #[ORM\ManyToOne(inversedBy: 'fileMarkers')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?File $file = null;
+    private File $file;
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $name = null;
@@ -67,24 +67,18 @@ class FileMarker
     #[ORM\Column(nullable: true)]
     private ?array $additional = null;
 
-    // todo: remove (in Video table)
-    #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
-    private ?\DateTime $publish = null;
-
     #[ORM\ManyToOne]
     private ?Dance $dance = null;
 
-    #[ORM\OneToOne(mappedBy: 'marker', cascade: ['persist', 'remove'])]
-    private ?Video $video = null;
-
-    public function __construct()
+    public function __construct(File $file)
     {
         $this->tags = new ArrayCollection();
+        $this->file = $file;
     }
 
-    public static function makeFromEpisode(EpisodeDto $episode, bool $textAsNotes = true): FileMarker
+    public static function makeFromEpisode(File $file, EpisodeDto $episode, bool $textAsNotes = true): FileMarker
     {
-        $fileMarker = new self();
+        $fileMarker = new self($file);
         if ($textAsNotes) {
             $fileMarker->setNotes($episode->getText());
         } else {
@@ -101,16 +95,9 @@ class FileMarker
         return $this->id;
     }
 
-    public function getFile(): ?File
+    public function getFile(): File
     {
         return $this->file;
-    }
-
-    public function setFile(?File $file): static
-    {
-        $this->file = $file;
-
-        return $this;
     }
 
     public function getName(): ?string
@@ -317,18 +304,6 @@ class FileMarker
         return $this->getAdditionalValue(FileMarkerAdditional::DANCE_TYPE);
     }
 
-    public function getYoutubeCode(): ?string
-    {
-        return $this->getVideo()?->getCode();
-    }
-
-    public function getYoutubeLink(): string
-    {
-        $id = trim($this->getYoutubeCode());
-
-        return empty($id) ? '' : 'https://www.youtube.com/watch?v=' . $id;
-    }
-
     public function getAdditionalNumber(): ?int
     {
         return $this->additional[FileMarkerAdditional::NUMBER] ?? null;
@@ -368,23 +343,6 @@ class FileMarker
     public function setDance(?Dance $dance): static
     {
         $this->dance = $dance;
-
-        return $this;
-    }
-
-    public function getVideo(): ?Video
-    {
-        return $this->video;
-    }
-
-    public function setVideo(Video $video): static
-    {
-        // set the owning side of the relation if necessary
-        if ($video->getMarker() !== $this) {
-            $video->setMarker($this);
-        }
-
-        $this->video = $video;
 
         return $this;
     }

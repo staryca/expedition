@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\Additional\FileMarkerAdditional;
+use App\Entity\FileMarker;
 use App\Entity\Type\CategoryType;
 use App\Manager\GeoMapManager;
 use App\Repository\DanceRepository;
@@ -116,10 +117,14 @@ class ContentController extends AbstractController
         ]);
     }
 
+    /**
+     * @param array<FileMarker> $markers
+     * @return void
+     */
     private function sortMarkers(array &$markers): void
     {
         foreach ($markers as $key => $marker) {
-            if ($marker->getYoutubeCode()) {
+            if (!$marker->getFile()->isYoutube()) {
                 unset($markers[$key]);
                 array_unshift($markers, $marker);
             }

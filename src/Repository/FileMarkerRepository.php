@@ -12,6 +12,7 @@ use App\Entity\Expedition;
 use App\Entity\FileMarker;
 use App\Entity\GeoPoint;
 use App\Entity\Type\CategoryType;
+use App\Entity\Type\FileType;
 use App\Service\LocationService;
 use Carbon\Carbon;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -109,8 +110,7 @@ class FileMarkerRepository extends ServiceEntityRepository
         }
 
         if ($tillDate) {
-            $qb->leftJoin('fm.video', 'v');
-            $qb->andWhere('v.publishAt <= :tillDate')
+            $qb->andWhere('f.publishAt <= :tillDate')
                 ->setParameter('tillDate', $tillDate);
         }
 
@@ -159,20 +159,19 @@ class FileMarkerRepository extends ServiceEntityRepository
             ->leftJoin('f.reportBlock', 'rb2')
             ->leftJoin('rb.report', 'r')
             ->leftJoin('rb2.report', 'r2')
-            ->leftJoin('fm.video', 'v')
             ->where('r.expedition = :expedition')
             ->orWhere('r2.expedition = :expedition')
             ->setParameter('expedition', $expedition);
 
         if (null !== $updated) {
-            $qb->andWhere('v.updated = :updated')
+            $qb->andWhere('f.updated = :updated')
                 ->setParameter('updated', $updated ? 'TRUE' : 'FALSE');
         }
 
         if ($random) {
             $qb->orderBy('RANDOM()');
         } else {
-            $qb->orderBy('v.publishAt', 'ASC');
+            $qb->orderBy('f.publishAt', 'ASC');
         }
 
         return $qb
@@ -192,13 +191,12 @@ class FileMarkerRepository extends ServiceEntityRepository
             ->leftJoin('f.reportBlock', 'rb2')
             ->leftJoin('rb.report', 'r')
             ->leftJoin('rb2.report', 'r2')
-            ->leftJoin('fm.video', 'v')
             ->where('r.expedition = :expedition')
             ->orWhere('r2.expedition = :expedition')
             ->setParameter('expedition', $expedition);
 
-        $qb->andWhere('v.active IS FALSE')
-            ->andWhere('v.publishAt IS NULL');
+        $qb->andWhere('f.active IS FALSE')
+            ->andWhere('f.publishAt IS NULL');
 
         return $qb
             ->getQuery()
@@ -396,13 +394,12 @@ class FileMarkerRepository extends ServiceEntityRepository
             ->leftJoin('rb2.report', 'r2')
             ->leftJoin('r.geoPoint', 'gp')
             ->leftJoin('r2.geoPoint', 'gp2')
-            ->leftJoin('fm.video', 'v')
-            ->where('v.publishAt = :isFuture')
-            ->orderBy('v.publishAt', $isFuture ? 'ASC' : 'DESC')
+            ->where('f.publishAt = :isFuture')
+            ->orderBy('f.publishAt', $isFuture ? 'ASC' : 'DESC')
             ->addOrderBy('RANDOM()');
 
         $sign = $isFuture ? '>' : '<';
-        $qb->where('v.publishAt ' . $sign . ' :isFuture')
+        $qb->where('f.publishAt ' . $sign . ' :isFuture')
             ->setParameter('isFuture', Carbon::now());
 
         if ($amount) {
@@ -434,9 +431,9 @@ class FileMarkerRepository extends ServiceEntityRepository
             ->leftJoin('rb2.report', 'r2')
             ->leftJoin('r.geoPoint', 'gp')
             ->leftJoin('r2.geoPoint', 'gp2')
-            ->leftJoin('fm.video', 'v')
-            ->where("v.id IS NOT NULL")
-            ->andWhere('v.publishAt <= :now')
+            ->where("f.type = :fileType")
+            ->andWhere('f.publishAt <= :now')
+            ->setParameter('fileType', FileType::TYPE_YOUTUBE)
             ->setParameter('now', Carbon::now())
             ->getQuery()
             ->getResult();

@@ -265,10 +265,16 @@
                         <p>
                             {% if file.subject %}
                                 <span class="badge text-bg-success">{{ file.subject.getTypeName() }} {{ file.subject.name }}</span>
-                            {% else %}
+                            {% elseif file.type != constant('App\\Entity\\Type\\FileType::TYPE_YOUTUBE') %}
                                 <span class="badge text-bg-success">Файл</span>
                             {% endif %}
-                            {{ file.filename }} {% if file.comment %}({{ file.comment }}){% endif %}
+                            {% if file.type == constant('App\\Entity\\Type\\FileType::TYPE_YOUTUBE') %}
+                                <a target="_blank" href="{{ file.url }}" >
+                                    <i class="bi bi-youtube text-danger"></i> {{ file.name }}
+                                </a>
+                            {% else %}
+                                {{ file.name }} {% if file.comment %}({{ file.comment }}){% endif %}
+                            {% endif %}
                         </p>
                         <table class="table">
                             <thead>
@@ -295,11 +301,6 @@
                                         {% for tag in marker.tags %}
                                             <span class="badge text-bg-secondary">{{ tag.name }}</span>
                                         {% endfor %}
-
-                                        {% set youtube = marker.getYoutubeCode() %}
-                                        {% if youtube %}
-                                            <a href="https://youtu.be/{{ youtube }}" target="_blank"><i class="bi bi-youtube"></i> глядзець</a>
-                                        {% endif %}
                                     </td>
                                     <td>
                                         {{ marker.notes }}

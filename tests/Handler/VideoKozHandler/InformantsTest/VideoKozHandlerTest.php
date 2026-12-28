@@ -66,7 +66,7 @@ class VideoKozHandlerTest extends TestCase
 
         $this->assertCount(3, $files);
 
-        $item = $files[0]->videoItems[0];
+        $item = $files[0]->video;
         $this->assertCount(2, $item->informants);
         $this->assertEquals('Гетманчук Алена Данілаўна', $item->informants[0]->name);
         $this->assertEquals(1946, $item->informants[0]->birth);
@@ -75,7 +75,7 @@ class VideoKozHandlerTest extends TestCase
         $this->assertEquals('баян', $item->informants[1]->notes);
         $this->assertTrue($item->informants[1]->isMusician);
 
-        $item = $files[1]->videoItems[0];
+        $item = $files[1]->video;
         $this->assertCount(3, $item->informants);
         $this->assertEquals('Гетманчук Алена Данілаўна', $item->informants[0]->name);
         $this->assertEquals(1946, $item->informants[0]->birth);
@@ -87,7 +87,7 @@ class VideoKozHandlerTest extends TestCase
         $this->assertEquals('баян', $item->informants[2]->notes);
         $this->assertTrue($item->informants[2]->isMusician);
 
-        $item = $files[2]->videoItems[0];
+        $item = $files[2]->video;
         $this->assertCount(7, $item->informants);
         $this->assertEquals('Гетманчук Алена Сцяпанаўна', $item->informants[0]->name);
         $this->assertEquals(1937, $item->informants[0]->birth);
@@ -118,13 +118,13 @@ class VideoKozHandlerTest extends TestCase
         $this->assertEquals('Луцэвіч Любоў Андрэеўна', $informants[5]->name);
         $this->assertEquals('Шуляк Лідзія Мікалаеўна', $informants[6]->name);
 
-        $this->assertEquals([0, 1], $files[0]->videoItems[0]->informantKeys);
-        $this->assertEquals([0, 2, 1], $files[1]->videoItems[0]->informantKeys);
-        $this->assertEquals([3, 0, 4, 5, 2, 6, 1], $files[2]->videoItems[0]->informantKeys);
+        $this->assertEquals([0, 1], $files[0]->video->informantKeys);
+        $this->assertEquals([0, 2, 1], $files[1]->video->informantKeys);
+        $this->assertEquals([3, 0, 4, 5, 2, 6, 1], $files[2]->video->informantKeys);
 
-        $hash0 = $files[0]->videoItems[0]->getHash();
-        $hash1 = $files[1]->videoItems[0]->getHash();
-        $hash2 = $files[2]->videoItems[0]->getHash();
+        $hash0 = $files[0]->video->getHash();
+        $hash1 = $files[1]->video->getHash();
+        $hash2 = $files[2]->video->getHash();
         $this->assertNotEquals($hash0, $hash1);
         $this->assertNotEquals($hash1, $hash2);
         $this->assertNotEquals($hash0, $hash2);
@@ -144,7 +144,7 @@ class VideoKozHandlerTest extends TestCase
         $this->assertCount(3, $report->blocks[1]->informantKeys);
         $this->assertCount(7, $report->blocks[2]->informantKeys);
 
-        $this->handler->convertVideoItemsToFileMarkers($files);
+        $this->handler->createFileMarkers($files);
         $this->assertCount(3, $files);
     }
 }

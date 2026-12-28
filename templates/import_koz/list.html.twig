@@ -32,16 +32,16 @@
                 Number: <b>{{ row.marker.getAdditionalNumber() }}</b>
                 <br><br>
 
-                File: <b>{{ row.marker.getFile()?.getFullFileName() }}</b>
+                {% set file = row.marker.getFile() %}
+                File: <b>{{ file.getFullFileName() }}</b>
                 <br><br>
 
-                Publish: <b>{{ row.marker.getVideo()?.getPublishDateText() }}</b>
+                Publish: <b>{{ file.getPublishDateText() }}</b>
                 <br><br>
 
                 Video:
-                {% set video = row.marker.getVideo() %}
-                {% if video is not empty %}
-                    <a href="{{ row.marker.getYoutubeLink() }}" target="_blank">{{ video.getCode() }}</a>
+                {% if file.isYoutube() %}
+                    <a href="{{ file.getUrl() }}" target="_blank">{{ file.getName() }}</a>
                 {% else %}
                     <i class="bi bi-exclamation-diamond-fill text-danger"></i> Відэа няма
                 {% endif %}

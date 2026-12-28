@@ -50,19 +50,18 @@ class VideoKozParserTest extends TestCase
         $filename = __DIR__ . '/videos.csv';
         $content = file_get_contents($filename);
 
-        $files = $this->parser->parseFromTable($content);
+        $files = $this->parser->parseFilesFromTable($content);
 
         $this->assertCount(4, $files);
 
         $file = $files[0];
-        $this->assertEquals('Іванаўскі\Беразлянскі СК 08 Мікіта.avi', $file->getFilename());
-        $this->assertCount(1, $file->videoItems);
+        $this->assertEquals('Іванаўскі\Беразлянскі СК 08 Мікіта.avi', $file->path);
+        $this->assertEquals('aypL7yMMd3AA', $file->name);
 
-        $item = $file->videoItems[0];
+        $item = $file->video;
         $this->assertEquals(CategoryType::DANCE, $item->category);
         $this->assertEquals('тып Мікіта', $item->baseName);
         $this->assertEquals('Полька на вылка́х', $item->localName);
-        $this->assertEquals('aypL7yMMd3AA', $item->youTube);
         $this->assertEquals('сольны-тэст', $item->pack->getName());
         $this->assertEquals('тыпу Мікіта', $item->improvisation);
         $this->assertEquals('#Сямейная абраднасць і паэзія#Вяселле', $item->ritual);
@@ -82,11 +81,14 @@ class VideoKozParserTest extends TestCase
         $this->assertEquals('няма', $item->texts);
         $this->assertEquals('Узгадваецца ў прадмове кнігі Традыцыйная мастацкая культура беларусаў на с. 12 (Беразляны “Мыкыта”).', $item->tmkb);
 
-        $item = $files[1]->videoItems[0];
+        $file = $files[1];
+        $this->assertEquals('Іванаўскі\Беразлянскі СК 09 пра танцы.avi', $file->path);
+        $this->assertEquals('Q2ClNDiRzsUA', $file->name);
+
+        $item = $file->video;
         $this->assertEquals(CategoryType::STORY, $item->category);
         $this->assertEquals('', $item->baseName);
         $this->assertEquals('', $item->localName);
-        $this->assertEquals('Q2ClNDiRzsUA', $item->youTube);
         $this->assertEquals('сольны-тэст', $item->pack->getName());
         $this->assertEquals('', $item->improvisation);
         $this->assertNull($item->dateAction);
@@ -108,11 +110,14 @@ class VideoKozParserTest extends TestCase
         $this->assertStringContainsString('Ой чого ты, лысый,', $item->texts);
         $this->assertEquals('', $item->tmkb);
 
-        $item = $files[2]->videoItems[0];
+        $file = $files[2];
+        $this->assertEquals('13-14_столінскія карагоды, гульні, скокі 1991\stolin01_', $file->path);
+        $this->assertEquals('dW-lYqMlbJw', $file->name);
+
+        $item = $file->video;
         $this->assertEquals(CategoryType::FILM, $item->category);
         $this->assertEquals('', $item->baseName);
         $this->assertEquals('Нацыянальны фальклор і яго значэнне', $item->localName);
-        $this->assertEquals('dW-lYqMlbJw', $item->youTube);
         $this->assertEquals('', $item->improvisation);
         $this->assertEquals('1991-01-01', $item->dateAction->format('Y-m-d'));
         $this->assertEquals('', $item->notes);
@@ -122,11 +127,14 @@ class VideoKozParserTest extends TestCase
         $this->assertEquals('', $item->texts);
         $this->assertEquals('', $item->tmkb);
 
-        $item = $files[3]->videoItems[0];
+        $file = $files[3];
+        $this->assertEquals('Пінскі\Лемяшэвічы 01 гарманіст.avi', $file->path);
+        $this->assertEquals('0KFjrlD7JKA', $file->name);
+
+        $item = $file->video;
         $this->assertEquals(CategoryType::MELODY, $item->category);
         $this->assertEquals('', $item->baseName);
         $this->assertEquals('Полька', $item->localName);
-        $this->assertEquals('0KFjrlD7JKA', $item->youTube);
         $this->assertEquals('з камандамі', $item->improvisation);
         $this->assertEquals('2003-06-26', $item->dateAction->format('Y-m-d'));
         $this->assertEquals('', $item->notes);

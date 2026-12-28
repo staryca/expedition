@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace DoctrineMigrations;
 
-use App\Entity\Type\VideoStatus;
+use App\Entity\Type\FileStatus;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 
@@ -28,7 +28,7 @@ final class Version20261224112351 extends AbstractMigration
         $this->addSql('ALTER TABLE video ADD CONSTRAINT FK_7CC7DA2C474460EB FOREIGN KEY (marker_id) REFERENCES "file_marker" (id) NOT DEFERRABLE INITIALLY IMMEDIATE');
 
         // Migrate old data
-        $status = VideoStatus::PUBLISHED;
+        $status = FileStatus::PUBLISHED;
         $this->addSql('INSERT INTO public.video (id,marker_id,code,status,publish_at,updated,active,scheduled) SELECT nextval(\'video_id_seq\'),fm.id, additional->>\'youtube\', ' . $status . ', fm.publish, true, true, true FROM public.file_marker AS fm WHERE (additional->>\'youtube\') IS NOT null ');
     }
 

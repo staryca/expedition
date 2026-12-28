@@ -7,14 +7,18 @@
 {% endif %}
 
 {% if file.url and file.type == constant('App\\Entity\\Type\\FileType::TYPE_PHOTO') %}
-    <img src="{{ file.url }}" class="img-thumbnail" alt="{{ file.filename }}" style="max-width: 200px; max-height: 100px;">
+    <img src="{{ file.url }}" class="img-thumbnail" alt="{{ file.name }}" style="max-width: 200px; max-height: 100px;">
+{% elseif file.url and file.type == constant('App\\Entity\\Type\\FileType::TYPE_YOUTUBE') %}
+    <a target="_blank" href="{{ file.url }}" >
+        <i class="bi bi-youtube text-danger"></i> {{ file.name }}
+    </a>
 {% elseif file.path %}
     <a target="_blank"
-       href="file://{{ mediaFolder }}/{{ code }}{{ file.path }}/{{ file.filename }}" >
-        {{ file.filename }}
+       href="file://{{ mediaFolder }}/{{ code }}{{ file.path }}/{{ file.name }}" >
+        {{ file.name }}
     </a>
 {% else %}
-    {{ file.filename }}
+    {{ file.name }}
 {% endif %}
 
 {% if file.sizeText %}

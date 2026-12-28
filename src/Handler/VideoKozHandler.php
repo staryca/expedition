@@ -59,7 +59,7 @@ class VideoKozHandler
     {
         $content = file_get_contents($filepath);
 
-        return $this->parser->parseFromTable($content);
+        return $this->parser->parseFilesFromTable($content);
     }
 
     /**
@@ -73,16 +73,15 @@ class VideoKozHandler
         $keyNames = -1;
         $keys = [];
         foreach ($files as $keyFile => $file) {
-            foreach ($file->videoItems as $keyVideo => $videoItem) {
-                if (!empty($videoItem->organizationName)) {
-                    $key = array_search($videoItem->organizationName, $names, true);
-                    if (false === $key) {
-                        ++$keyNames;
-                        $names[$keyNames] = $videoItem->organizationName;
-                        $key = $keyNames;
-                    }
-                    $keys[$keyFile][$keyVideo] = $key;
+            $videoItem = $file->video;
+            if (!empty($videoItem->organizationName)) {
+                $key = array_search($videoItem->organizationName, $names, true);
+                if (false === $key) {
+                    ++$keyNames;
+                    $names[$keyNames] = $videoItem->organizationName;
+                    $key = $keyNames;
                 }
+                $keys[$keyFile] = $key;
             }
         }
 
@@ -99,21 +98,20 @@ class VideoKozHandler
 
         // Set informants and location for organizations
         foreach ($files as $keyFile => $file) {
-            foreach ($file->videoItems as $keyVideo => $videoItem) {
-                if (isset($keys[$keyFile][$keyVideo])) {
-                    $keyName = $keys[$keyFile][$keyVideo];
-                    $videoItem->organizationName = null;
-                    if (isset($organizations[$keyName])) {
-                        $organizations[$keyName]->geoPoint = $videoItem->geoPoint;
-                        $organizations[$keyName]->place = $videoItem->place;
+            $videoItem = $file->video;
+            if (isset($keys[$keyFile])) {
+                $keyName = $keys[$keyFile];
+                $videoItem->organizationName = null;
+                if (isset($organizations[$keyName])) {
+                    $organizations[$keyName]->geoPoint = $videoItem->geoPoint;
+                    $organizations[$keyName]->place = $videoItem->place;
 
-                        foreach ($videoItem->informantKeys as $informantKey) {
-                            if (!in_array($informantKey, $organizations[$keyName]->informantKeys)) {
-                                $organizations[$keyName]->informantKeys[] = $informantKey;
-                            }
+                    foreach ($videoItem->informantKeys as $informantKey) {
+                        if (!in_array($informantKey, $organizations[$keyName]->informantKeys)) {
+                            $organizations[$keyName]->informantKeys[] = $informantKey;
                         }
-                        $videoItem->organizationKey = $keyName;
                     }
+                    $videoItem->organizationKey = $keyName;
                 }
             }
         }
@@ -133,30 +131,29 @@ class VideoKozHandler
         $hashes = [];
 
         foreach ($files as $file) {
-            foreach ($file->videoItems as $videoItem) {
-                foreach ($videoItem->informants as $informant) {
-                    $hash = $informant->name . $videoItem->geoPoint?->getLongBeName() . $videoItem->place;
-                    $key = array_search($hash, $hashes, true);
-                    if (false === $key) {
-                        $informant->geoPoint = $videoItem->geoPoint;
-                        $informant->place = $videoItem->place;
+            $videoItem = $file->video;
+            foreach ($videoItem->informants as $informant) {
+                $hash = $informant->name . $videoItem->geoPoint?->getLongBeName() . $videoItem->place;
+                $key = array_search($hash, $hashes, true);
+                if (false === $key) {
+                    $informant->geoPoint = $videoItem->geoPoint;
+                    $informant->place = $videoItem->place;
 
-                        $dto = $informant->getNameAndGender();
-                        $this->personService->fixNameAndGender($dto);
-                        $informant->name = $dto->getName();
-                        $informant->gender = $dto->gender;
+                    $dto = $informant->getNameAndGender();
+                    $this->personService->fixNameAndGender($dto);
+                    $informant->name = $dto->getName();
+                    $informant->gender = $dto->gender;
 
-                        $key = count($informants);
-                        $informants[$key] = $informant;
-                        $hashes[$key] = $hash;
-                    } else {
-                        $informants[$key]->mergeInformant($informant);
-                    }
-                    $videoItem->informantKeys[] = $key;
+                    $key = count($informants);
+                    $informants[$key] = $informant;
+                    $hashes[$key] = $hash;
+                } else {
+                    $informants[$key]->mergeInformant($informant);
                 }
-                // Informants will be saved by keys, not by Dto
-                $videoItem->informants = [];
+                $videoItem->informantKeys[] = $key;
             }
+            // Informants will be saved by keys, not by Dto
+            $videoItem->informants = [];
         }
 
         return $informants;
@@ -174,65 +171,63 @@ class VideoKozHandler
         $reports = [];
         $reportKey = -1;
         foreach ($files as $file) {
-            foreach ($file->videoItems as $videoItem) {
-                $key = null;
-                foreach ($reports as $keyForSearch => $report) {
-                    if (
-                        $report->dateAction?->format('Y-m-d') === $videoItem->dateAction?->format('Y-m-d')
-                        && (
-                            ($report->geoPoint && $videoItem->geoPoint && $report->geoPoint->getId() === $videoItem->geoPoint->getId())
-                            || (!$report->geoPoint && !$videoItem->geoPoint && $report->place === $videoItem->place)
-                        )
-                    ) {
-                        $key = $keyForSearch;
-                        break;
-                    }
+            $videoItem = $file->video;
+            $key = null;
+            foreach ($reports as $keyForSearch => $report) {
+                if (
+                    $report->dateAction?->format('Y-m-d') === $videoItem->dateAction?->format('Y-m-d')
+                    && (
+                        ($report->geoPoint && $videoItem->geoPoint && $report->geoPoint->getId() === $videoItem->geoPoint->getId())
+                        || (!$report->geoPoint && !$videoItem->geoPoint && $report->place === $videoItem->place)
+                    )
+                ) {
+                    $key = $keyForSearch;
+                    break;
                 }
-
-                if (null === $key) {
-                    ++$reportKey;
-                    $reports[$reportKey] = new ReportDataDto();
-                    $reports[$reportKey]->geoPoint = $videoItem->geoPoint;
-                    $reports[$reportKey]->place = $videoItem->place;
-                    $reports[$reportKey]->dateCreated = CarbonImmutable::now();
-                    $reports[$reportKey]->dateAction = $videoItem->dateAction;
-
-                    if ($user) {
-                        $userRole = new UserRolesDto();
-                        $userRole->user = $user;
-                        $userRole->roles = [UserRoleType::ROLE_LEADER];
-                        $reports[$reportKey]->userRoles[] = $userRole;
-                    }
-
-                    $key = $reportKey;
-                }
-
-                $videoItem->reportKey = $key;
             }
+
+            if (null === $key) {
+                ++$reportKey;
+                $reports[$reportKey] = new ReportDataDto();
+                $reports[$reportKey]->geoPoint = $videoItem->geoPoint;
+                $reports[$reportKey]->place = $videoItem->place;
+                $reports[$reportKey]->dateCreated = CarbonImmutable::now();
+                $reports[$reportKey]->dateAction = $videoItem->dateAction;
+
+                if ($user) {
+                    $userRole = new UserRolesDto();
+                    $userRole->user = $user;
+                    $userRole->roles = [UserRoleType::ROLE_LEADER];
+                    $reports[$reportKey]->userRoles[] = $userRole;
+                }
+
+                $key = $reportKey;
+            }
+
+            $videoItem->reportKey = $key;
         }
 
         $blockKeys = [];
         foreach ($files as $file) {
-            foreach ($file->videoItems as $videoItem) {
-                $reportKey = $videoItem->reportKey;
-                if (!isset($blockKeys[$reportKey])) {
-                    $blockKeys[$reportKey] = [];
-                }
-                $hash = $videoItem->getHash();
-
-                $blockKey = array_search($hash, $blockKeys[$reportKey], true);
-                if (false === $blockKey) {
-                    $blockKey = count($reports[$reportKey]->blocks);
-                    $reports[$reportKey]->blocks[$blockKey] = new ReportBlockDataDto();
-                    $reports[$reportKey]->blocks[$blockKey]->type =
-                        $videoItem->organizationKey ? ReportBlockType::TYPE_BAND_RECORD : ReportBlockType::TYPE_CONVERSATION;
-                    $reports[$reportKey]->blocks[$blockKey]->organizationKey = $videoItem->organizationKey;
-                    $reports[$reportKey]->blocks[$blockKey]->informantKeys = $videoItem->informantKeys;
-                }
-
-                $videoItem->blockKey = $blockKey;
-                $blockKeys[$reportKey][$blockKey] = $hash;
+            $videoItem = $file->video;
+            $reportKey = $videoItem->reportKey;
+            if (!isset($blockKeys[$reportKey])) {
+                $blockKeys[$reportKey] = [];
             }
+            $hash = $videoItem->getHash();
+
+            $blockKey = array_search($hash, $blockKeys[$reportKey], true);
+            if (false === $blockKey) {
+                $blockKey = count($reports[$reportKey]->blocks);
+                $reports[$reportKey]->blocks[$blockKey] = new ReportBlockDataDto();
+                $reports[$reportKey]->blocks[$blockKey]->type =
+                    $videoItem->organizationKey ? ReportBlockType::TYPE_BAND_RECORD : ReportBlockType::TYPE_CONVERSATION;
+                $reports[$reportKey]->blocks[$blockKey]->organizationKey = $videoItem->organizationKey;
+                $reports[$reportKey]->blocks[$blockKey]->informantKeys = $videoItem->informantKeys;
+            }
+
+            $videoItem->blockKey = $blockKey;
+            $blockKeys[$reportKey][$blockKey] = $hash;
         }
 
         return $reports;
@@ -241,71 +236,66 @@ class VideoKozHandler
     /**
      * @param array<FileDto> $files
      */
-    public function convertVideoItemsToFileMarkers(array &$files): void
+    public function createFileMarkers(array &$files): void
     {
         foreach ($files as $file) {
+            $videoItem = $file->video;
             $file->markers = [];
-            foreach ($file->videoItems as $videoItem) {
-                $marker = new FileMarkerDto();
-                $marker->category = $videoItem->category;
-                $marker->name = $videoItem->localName;
-                if (!empty($videoItem->baseName) && $videoItem->localName !== $videoItem->baseName) {
-                    $marker->name .= ' (' . $videoItem->baseName . ')';
-                }
-                $marker->notes = empty(trim($videoItem->notes)) ? null : trim($videoItem->notes);
-                $marker->decoding = empty(trim($videoItem->texts)) ? null : trim($videoItem->texts);
-
-                $marker->reportKey = $videoItem->reportKey;
-                $marker->blockKey = $videoItem->blockKey;
-
-                if (!empty($videoItem->number)) {
-                    $marker->additional[FileMarkerAdditional::NUMBER] = $videoItem->number;
-                }
-                if (!empty($videoItem->localName)) {
-                    $marker->additional[FileMarkerAdditional::LOCAL_NAME] = $videoItem->localName;
-                }
-                if (!empty($videoItem->baseName)) {
-                    $marker->additional[FileMarkerAdditional::BASE_NAME] = $videoItem->baseName;
-                    $marker->dance = $this->danceService->detectDance($videoItem->baseName);
-                }
-                if (!empty($videoItem->youTube)) {
-                    $marker->setYoutubeCode($videoItem->youTube);
-                }
-                if (!empty($videoItem->pack)) {
-                    $marker->additional[FileMarkerAdditional::DANCE_TYPE] = $videoItem->pack->getName();
-                }
-                if (!empty($videoItem->improvisation)) {
-                    $marker->additional[FileMarkerAdditional::IMPROVISATION] = $videoItem->improvisation;
-                }
-
-                $marker->ritual = $this->ritualService->findRitual($videoItem->ritual);
-                if (!$marker->ritual && !empty($videoItem->ritual)) {
-                    $marker->additional[FileMarkerAdditional::RITUAL] = $videoItem->ritual;
-                }
-
-                if (!empty($videoItem->tradition)) {
-                    $marker->additional[FileMarkerAdditional::TRADITION] = $videoItem->tradition;
-                }
-                if (!empty($videoItem->source)) {
-                    $marker->additional[FileMarkerAdditional::SOURCE] = $videoItem->source;
-                }
-                if (!empty($videoItem->dateActionNotes)) {
-                    $marker->additional[FileMarkerAdditional::DATE_ACTION_NOTES] = $videoItem->dateActionNotes;
-                }
-                if (!empty($videoItem->tmkb)) {
-                    $marker->additional[FileMarkerAdditional::TMKB] = $videoItem->tmkb;
-                }
-                // Need for debug and 'і іншыя'
-                if (!empty($videoItem->informantsText)) {
-                    $marker->additional[FileMarkerAdditional::INFORMANTS_TEXT] = $videoItem->informantsText;
-                    if (str_contains($videoItem->informantsText, 'і інш.') || str_contains($videoItem->informantsText, 'і іншыя')) {
-                        $marker->additional[FileMarkerAdditional::AND_OTHERS] = '1';
-                    }
-                }
-
-                $file->markers[] = $marker;
+            $marker = new FileMarkerDto();
+            $marker->category = $videoItem->category;
+            $marker->name = $videoItem->localName;
+            if (!empty($videoItem->baseName) && $videoItem->localName !== $videoItem->baseName) {
+                $marker->name .= ' (' . $videoItem->baseName . ')';
             }
-            $file->videoItems = [];
+            $marker->notes = empty(trim($videoItem->notes)) ? null : trim($videoItem->notes);
+            $marker->decoding = empty(trim($videoItem->texts)) ? null : trim($videoItem->texts);
+
+            $marker->reportKey = $videoItem->reportKey;
+            $marker->blockKey = $videoItem->blockKey;
+
+            if (!empty($videoItem->number)) {
+                $marker->additional[FileMarkerAdditional::NUMBER] = $videoItem->number;
+            }
+            if (!empty($videoItem->localName)) {
+                $marker->additional[FileMarkerAdditional::LOCAL_NAME] = $videoItem->localName;
+            }
+            if (!empty($videoItem->baseName)) {
+                $marker->additional[FileMarkerAdditional::BASE_NAME] = $videoItem->baseName;
+                $marker->dance = $this->danceService->detectDance($videoItem->baseName);
+            }
+            if (!empty($videoItem->pack)) {
+                $marker->additional[FileMarkerAdditional::DANCE_TYPE] = $videoItem->pack->getName();
+            }
+            if (!empty($videoItem->improvisation)) {
+                $marker->additional[FileMarkerAdditional::IMPROVISATION] = $videoItem->improvisation;
+            }
+
+            $marker->ritual = $this->ritualService->findRitual($videoItem->ritual);
+            if (!$marker->ritual && !empty($videoItem->ritual)) {
+                $marker->additional[FileMarkerAdditional::RITUAL] = $videoItem->ritual;
+            }
+
+            if (!empty($videoItem->tradition)) {
+                $marker->additional[FileMarkerAdditional::TRADITION] = $videoItem->tradition;
+            }
+            if (!empty($videoItem->source)) {
+                $marker->additional[FileMarkerAdditional::SOURCE] = $videoItem->source;
+            }
+            if (!empty($videoItem->dateActionNotes)) {
+                $marker->additional[FileMarkerAdditional::DATE_ACTION_NOTES] = $videoItem->dateActionNotes;
+            }
+            if (!empty($videoItem->tmkb)) {
+                $marker->additional[FileMarkerAdditional::TMKB] = $videoItem->tmkb;
+            }
+            // Need for debug and 'і іншыя'
+            if (!empty($videoItem->informantsText)) {
+                $marker->additional[FileMarkerAdditional::INFORMANTS_TEXT] = $videoItem->informantsText;
+                if (str_contains($videoItem->informantsText, 'і інш.') || str_contains($videoItem->informantsText, 'і іншыя')) {
+                    $marker->additional[FileMarkerAdditional::AND_OTHERS] = '1';
+                }
+            }
+
+            $file->markers[] = $marker;
         }
     }
 
@@ -328,7 +318,7 @@ class VideoKozHandler
         $organizations = $this->getOrganizations($files);
         $reportsData = $this->createReportsData($files, $userId);
 
-        $this->convertVideoItemsToFileMarkers($files);
+        $this->createFileMarkers($files);
 
         return $this->reportManager->saveReportsWithFiles($expedition, $informants, $organizations, $reportsData, $files);
     }
@@ -354,13 +344,13 @@ class VideoKozHandler
         $all = 0;
         foreach ($markers as $fileMarker) {
             ++$all;
-            if (true === $fileMarker->getVideo()?->isUpdated()) {
+            if (true === $fileMarker->getFile()->isUpdated()) {
                 ++$updated;
             }
-            if (true === $fileMarker->getVideo()?->isActive()) {
+            if (true === $fileMarker->getFile()->isActive()) {
                 ++$active;
             }
-            if (true === $fileMarker->getVideo()?->isScheduled()) {
+            if (true === $fileMarker->getFile()->isScheduled()) {
                 ++$scheduled;
             }
         }
@@ -389,9 +379,9 @@ class VideoKozHandler
                 default => YoutubeService::MAX_LENGTH_DESCRIPTION + $keyOk++,
             };
 
-            $isUpdated = true === $fileMarker->getVideo()?->isUpdated();
-            $isActive = true === $fileMarker->getVideo()?->isActive();
-            $isScheduled = true === $fileMarker->getVideo()?->isScheduled();
+            $isUpdated = true === $fileMarker->getFile()->isUpdated();
+            $isActive = true === $fileMarker->getFile()->isActive();
+            $isScheduled = true === $fileMarker->getFile()->isScheduled();
 
             $statuses = [];
             $statuses[] = $isUpdated ? '<i class="bi bi-arrow-clockwise"></i>' : '-';
@@ -399,7 +389,7 @@ class VideoKozHandler
             $statuses[] = $isScheduled ? '<i class="bi bi-stopwatch"></i>' : '-';
 
             $color = '';
-            $isPublished = $fileMarker->getVideo()?->getPublishAt()?->isPast();
+            $isPublished = $fileMarker->getFile()->getPublishAt()?->isPast();
             if (($isPublished && (!$isUpdated || (!$isActive && !$isScheduled))) || (!$isPublished && $isActive)) {
                 $color = 'danger';
                 ++$errors;
@@ -436,13 +426,13 @@ class VideoKozHandler
         $markers = $this->fileMarkerRepository->getMarkersWithFullObjects($expedition, null, true);
         foreach ($markers as $fileMarker) {
             if ($count < self::AMOUNT_FIRST_VIDEOS) {
-                $fileMarker->getVideo()->setPublishAt(null);
+                $fileMarker->getFile()->setPublishAt(null);
             } elseif (self::AMOUNT_PER_DAY > 0) {
                 $num = ($count - self::AMOUNT_FIRST_VIDEOS) % self::AMOUNT_PER_DAY;
                 if (0 === $num) {
                     $date->addDay();
                 }
-                $fileMarker->getVideo()->setPublishAt($date->clone());
+                $fileMarker->getFile()->setPublishAt($date->clone());
             }
             ++$count;
         }

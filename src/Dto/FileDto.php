@@ -15,6 +15,6 @@ class FileDto extends FilePathDto
     /** @var array<FileMarkerDto> */
     public array $markers = [];
 
-    /** @var array<VideoItemDto> */
-    public array $videoItems = [];
+    // For video
+    public ?VideoItemDto $video = null;
 }

@@ -23,7 +23,7 @@
                     {% set geoPlace = null %}
                     {% for file in subject.files %}
                         <li class="list-group-item">
-                            {{ file.filename }} {% if file.comment %}({{ file.comment }}){% endif %}
+                            {{ file.name }} {% if file.comment %}({{ file.comment }}){% endif %}
 
                             <table class="table">
                                 <thead>
