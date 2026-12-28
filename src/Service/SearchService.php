@@ -138,8 +138,8 @@ readonly class SearchService
             }
             $text .= implode('; ', $subtexts);
         } else {
-            if ($file->getFilename()) {
-                $text .= $file->getFilename() . ', ';
+            if ($file->getName()) {
+                $text .= $file->getName() . ', ';
             }
             if ($file->getSizeText()) {
                 $text .= $file->getSizeText() . ', ';

@@ -6,10 +6,10 @@ namespace App\Service;
 
 use App\Dto\YoutubeItemDto;
 use App\Entity\Additional\FileMarkerAdditional;
+use App\Entity\File;
 use App\Entity\FileMarker;
 use App\Entity\Informant;
 use App\Entity\Type\CategoryType;
-use App\Entity\Video;
 use App\Helper\TextHelper;
 use App\Repository\FileMarkerRepository;
 use App\Repository\UserRepository;
@@ -342,13 +342,13 @@ class YoutubeService
             ? self::getRandomMarker(
                 $this->markersByPlace[$linkKey],
                 [$fileMarker->getId()],
-                $fileMarker->getVideo()?->getPublishAt()
+                $fileMarker->getFile()->getPublishAt()
             )
             : null;
-        if ($linkPlaceMarker && !empty($linkPlaceMarker->getYoutubeLink())) {
+        if ($linkPlaceMarker && !empty($linkPlaceMarker->getFile()->getUrl())) {
             $descriptionLink = $linkPlaceMarker->getAdditionalLocalNameWithCategory();
             $descriptionLink .= ' адсюль жа (' . $linkPlaceMarker->getReport()->getShortGeoPlace(true) . ')';
-            $descriptionLink .= ': ' . $linkPlaceMarker->getYoutubeLink();
+            $descriptionLink .= ': ' . $linkPlaceMarker->getFile()->getUrl();
             $descriptionLinks[] = $descriptionLink;
         }
 
@@ -358,15 +358,15 @@ class YoutubeService
             ? self::getRandomMarker(
                 $this->markersByType[$linkKey],
                 [$fileMarker->getId(), $linkPlaceMarker?->getId()],
-                $fileMarker->getVideo()?->getPublishAt()
+                $fileMarker->getFile()->getPublishAt()
             )
             : null;
-        if ($linkTypeMarker && !empty($linkTypeMarker->getYoutubeLink())) {
+        if ($linkTypeMarker && !empty($linkTypeMarker->getFile()->getUrl())) {
             $descriptionLink = $linkTypeMarker->getAdditionalLocalNameWithCategory();
             if ($linkTypeMarker->getReport()->getId() !== $fileMarker->getReport()->getId()) {
                 $descriptionLink .= ', ' . $linkTypeMarker->getReport()->getMiddleGeoPlace(false);
             }
-            $descriptionLink .= ': ' . $linkTypeMarker->getYoutubeLink();
+            $descriptionLink .= ': ' . $linkTypeMarker->getFile()->getUrl();
             $descriptionLinks[] = $descriptionLink;
         }
         if (!empty($descriptionLinks) && $isFull) {
@@ -429,12 +429,12 @@ class YoutubeService
     {
         $youtube = $this->getYoutubeService();
 
-        $video = $fileMarker->getVideo();
-        if (empty($video)) {
+        $file = $fileMarker->getFile();
+        if (!$file->isYoutube()) {
             return 'No video item';
         }
 
-        $listResponse = $youtube->videos->listVideos('snippet', ['id' => $video->getCode()]);
+        $listResponse = $youtube->videos->listVideos('snippet', ['id' => $file->getName()]);
         if (null === $listResponse) {
             return null;
         }
@@ -454,7 +454,7 @@ class YoutubeService
         $result = $youtube->videos->update('snippet', $videoItem);
 
         if (!is_string($result)) {
-            $video->setUpdated(true);
+            $file->setUpdated(true);
         }
 
         return $result;
@@ -464,11 +464,11 @@ class YoutubeService
      * @throws Exception
      * @throws \Google\Exception
      */
-    public function scheduledInYouTube(Video $video): mixed
+    public function scheduledInYouTube(File $file): mixed
     {
         $youtube = $this->getYoutubeService();
 
-        $videoId = $video->getCode();
+        $videoId = $file->getName();
         $listResponse = $youtube->videos->listVideos('status', ['id' => $videoId]);
         if (null === $listResponse) {
             return null;
@@ -479,14 +479,14 @@ class YoutubeService
 
         $videoItem = $listResponse->getItems()[0];
         $status = $videoItem->getStatus();
-        $publishAt = $video->getPublishAt();
+        $publishAt = $file->getPublishAt();
         $status->setPublishAt($publishAt?->addHours(3)->format('Y-m-d\TH:i:s.v\Z'));
         $status->setPrivacyStatus($publishAt ? 'private' : 'unlisted');
 
         $result = $youtube->videos->update('status', $videoItem);
 
         if (!is_string($result)) {
-            $video->setScheduled(true);
+            $file->setScheduled(true);
         }
 
         return $result;
@@ -496,11 +496,15 @@ class YoutubeService
      * @throws Exception
      * @throws \Google\Exception
      */
-    public function showInYouTube(Video $video): mixed
+    public function showInYouTube(File $file): mixed
     {
+        if (!$file->isYoutube()) {
+            return 'File is not a Youtube video.';
+        }
+
         $youtube = $this->getYoutubeService();
 
-        $videoId = $video->getCode();
+        $videoId = $file->getName();
         $listResponse = $youtube->videos->listVideos('status', ['id' => $videoId]);
         if (null === $listResponse) {
             return null;
@@ -516,7 +520,7 @@ class YoutubeService
         $result = $youtube->videos->update('status', $videoItem);
 
         if (!is_string($result)) {
-            $video->setActive(true);
+            $file->setActive(true);
         }
 
         return $result;
@@ -528,7 +532,7 @@ class YoutubeService
     private function createLinks(array $markers): void
     {
         foreach ($markers as $marker) {
-            if (!empty($marker->getYoutubeCode())) {
+            if (!empty($marker->getFile()->getName())) {
                 $this->markersByPlace[$marker->getReport()->getMiddleGeoPlace()][] = $marker;
                 $this->markersByType[self::getLinkKey($marker)][] = $marker;
             }
@@ -558,14 +562,14 @@ class YoutubeService
                 continue;
             }
 
-            $video = $marker->getVideo();
-            if (!$video) {
+            $file = $marker->getFile();
+            if (!$file->isYoutube()) {
                 continue;
             }
-            if (!$publishDate && $video->getPublishAt()) {
+            if (!$publishDate && $file->getPublishAt()) {
                 continue;
             }
-            if ($publishDate && $video->getPublishAt() > $publishDate) {
+            if ($publishDate && $file->getPublishAt() > $publishDate) {
                 continue;
             }
 
@@ -588,7 +592,7 @@ class YoutubeService
 
         $videoIds = [];
         foreach ($markers as $marker) {
-            $videoId = $marker->getYoutubeCode();
+            $videoId = $marker->getFile()->getName();
             if (empty($videoId)) {
                 continue;
             }
@@ -828,5 +832,35 @@ class YoutubeService
         }
 
         return $result;
+    }
+
+    public static function getYoutubeLink(string $videoId): string
+    {
+        return empty($videoId) ? '' : 'https://www.youtube.com/watch?v=' . $videoId;
+    }
+
+    public static function getYoutubeCode(?string $url): ?string
+    {
+        if (empty($url)) {
+            return null;
+        }
+
+        $parts = parse_url($url);
+
+        if (!isset($parts['host'])) {
+            return $parts['path'] ?? null;
+        }
+
+        if ('www.youtube.com' === $parts['host']) {
+            parse_str($parts['query'], $params);
+
+            return $params['v'] ?? null;
+        }
+
+        if ('youtu.be' === $parts['host']) {
+            return mb_substr($parts['path'], 1);
+        }
+
+        return null;
     }
 }

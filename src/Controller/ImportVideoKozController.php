@@ -81,26 +81,26 @@ class ImportVideoKozController extends AbstractController
         $numbers = [];
 
         foreach ($files as $file) {
-            foreach ($file->videoItems as $videoItem) {
-                if (null === $videoItem->category) {
-                    $data['errors_type'][] = $videoItem;
-                }
-                if (null === $videoItem->geoPoint) {
-                    $data['errors_location'][] = $videoItem;
-                }
-                if (null === $videoItem->dateAction && empty($videoItem->dateActionNotes)) {
-                    $data['errors_date'][] = $videoItem;
-                }
-                if (!empty($videoItem->dateActionNotes)) {
-                    $data['date_notes'][] = $videoItem->dateActionNotes;
-                }
+            $videoItem = $file->video;
 
-                if ($videoItem->number) {
-                    if (isset($numbers[$videoItem->number])) {
-                        $data['errors_numbers'][] = $videoItem;
-                    } else {
-                        $numbers[$videoItem->number] = 1;
-                    }
+            if (null === $videoItem->category) {
+                $data['errors_type'][] = $videoItem;
+            }
+            if (null === $videoItem->geoPoint) {
+                $data['errors_location'][] = $videoItem;
+            }
+            if (null === $videoItem->dateAction && empty($videoItem->dateActionNotes)) {
+                $data['errors_date'][] = $videoItem;
+            }
+            if (!empty($videoItem->dateActionNotes)) {
+                $data['date_notes'][] = $videoItem->dateActionNotes;
+            }
+
+            if ($videoItem->number) {
+                if (isset($numbers[$videoItem->number])) {
+                    $data['errors_numbers'][] = $videoItem;
+                } else {
+                    $numbers[$videoItem->number] = 1;
                 }
             }
         }
@@ -128,7 +128,7 @@ class ImportVideoKozController extends AbstractController
         $reportsData = $this->videoKozHandler->createReportsData($files, self::USER_ID);
         $data['reports'] = $reportsData;
 
-        $this->videoKozHandler->convertVideoItemsToFileMarkers($files);
+        $this->videoKozHandler->createFileMarkers($files);
         $data['errors_dance'] = [];
         foreach ($files as $file) {
             foreach ($file->markers as $marker) {
@@ -214,7 +214,7 @@ class ImportVideoKozController extends AbstractController
         $result = ['message' => 'ok', 'all' => 0, 'videos' => 0, 'no_found' => 0, 'updated' => 0, 'items' => []];
         foreach ($markers as $fileMarker) {
             ++$result['all'];
-            $videoId = $fileMarker->getYoutubeCode();
+            $videoId = $fileMarker->getFile()->getName();
             if (empty($videoId)) {
                 continue;
             }
@@ -255,10 +255,10 @@ class ImportVideoKozController extends AbstractController
         $markers = $this->fileMarkerRepository->getMarkersForPublish($expedition);
         $result = ['message' => 'ok', 'all' => 0, 'videos' => 0, 'no_found' => 0, 'showed' => 0, 'items' => []];
         foreach ($markers as $fileMarker) {
-            $video = $fileMarker->getVideo();
-            if ($video) {
+            $file = $fileMarker->getFile();
+            if ($file->isYoutube()) {
                 try {
-                    $response = $this->youtubeService->showInYouTube($video);
+                    $response = $this->youtubeService->showInYouTube($file);
                 } catch (Exception | \Google\Exception $e) {
                     $result['message'] = $e->getMessage();
                     break;
@@ -270,7 +270,7 @@ class ImportVideoKozController extends AbstractController
                 } elseif (null !== $response) {
                     ++$result['showed'];
                 }
-                $result['items'][$video->getCode()] = $response;
+                $result['items'][$file->getName()] = $response;
             }
             ++$result['all'];
         }
@@ -292,7 +292,7 @@ class ImportVideoKozController extends AbstractController
         }
 
         $data = [];
-        $data['id'] = $fileMarker->getYoutubeCode();
+        $data['id'] = $fileMarker->getFile()->getName();
         try {
             $response = $this->youtubeService->updateInYouTube($fileMarker);
         } catch (Exception | \Google\Exception $e) {
@@ -304,7 +304,7 @@ class ImportVideoKozController extends AbstractController
                 $data = ['error' => $response];
             } else {
                 $data = get_object_vars($response);
-                $data['link'] = $fileMarker->getYoutubeLink();
+                $data['link'] = $fileMarker->getFile()->getUrl();
             }
 
             $this->entityManager->flush();
@@ -325,9 +325,9 @@ class ImportVideoKozController extends AbstractController
         }
 
         $data = [];
-        $data['id'] = $fileMarker->getYoutubeCode();
+        $data['id'] = $fileMarker->getFile()->getName();
         try {
-            $response = $this->youtubeService->showInYouTube($fileMarker->getVideo());
+            $response = $this->youtubeService->showInYouTube($fileMarker->getFile());
         } catch (Exception | \Google\Exception $e) {
             $data['error'] = $e->getMessage();
         }
@@ -337,7 +337,7 @@ class ImportVideoKozController extends AbstractController
                 $data = ['error' => $response];
             } else {
                 $data = get_object_vars($response);
-                $data['link'] = $fileMarker->getYoutubeLink();
+                $data['link'] = $fileMarker->getFile()->getUrl();
             }
 
             $this->entityManager->flush();
@@ -357,15 +357,15 @@ class ImportVideoKozController extends AbstractController
             throw $this->createNotFoundException('The fileMarker does not exist');
         }
 
-        $video = $fileMarker->getVideo();
-        if (!$video) {
+        $file = $fileMarker->getFile();
+        if (!$file->isYoutube()) {
             throw $this->createNotFoundException('The fileMarker has no video');
         }
 
         $data = [];
-        $data['id'] = $video->getCode();
+        $data['id'] = $file->getName();
         try {
-            $response = $this->youtubeService->scheduledInYouTube($video);
+            $response = $this->youtubeService->scheduledInYouTube($file);
         } catch (Exception | \Google\Exception $e) {
             $data['error'] = $e->getMessage();
         }
@@ -375,7 +375,7 @@ class ImportVideoKozController extends AbstractController
                 $data = ['error' => $response];
             } else {
                 $data = get_object_vars($response);
-                $data['link'] = $fileMarker->getYoutubeLink();
+                $data['link'] = $file->getUrl();
             }
 
             $this->entityManager->flush();
@@ -548,7 +548,7 @@ class ImportVideoKozController extends AbstractController
             foreach ($report->getBlocks() as $block) {
                 $count += $block->getFileMarkers()->count();
                 foreach ($block->getFileMarkers() as $fileMarker) {
-                    if ($fileMarker->getVideo()?->getPublishAt()?->isPast()) {
+                    if ($fileMarker->getFile()->getPublishAt()?->isPast()) {
                         ++$shown;
                     }
                 }
@@ -920,7 +920,7 @@ class ImportVideoKozController extends AbstractController
         }
         foreach ($markers as $key => $marker) {
             /** @var FileMarker $marker */
-            $publishAt = $marker->getVideo()?->getPublishAt();
+            $publishAt = $marker->getFile()->getPublishAt();
             if ($publishAt && Carbon::now()->isBefore($publishAt)) {
                 unset($markers[$key]);
             }

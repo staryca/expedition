@@ -38,9 +38,6 @@ class FileMarkerDto extends PlaceDto
     public ?int $category = null;
     public bool $isNewBlock = false;
 
-    // To Video
-    public ?YoutubeItemDto $youtubeItem = null;
-
     // To reportBlock
     /** @var array<int> */
     public array $informantKeys = [];
@@ -62,14 +59,5 @@ class FileMarkerDto extends PlaceDto
         $dto->place = $this->others[self::OTHER_BIRTH_LOCATION] ?? null;
 
         return $dto;
-    }
-
-    public function setYoutubeCode(string $code): void
-    {
-        if (!$this->youtubeItem) {
-            $this->youtubeItem = new YoutubeItemDto($code);
-        } else {
-            $this->youtubeItem->id = $code;
-        }
     }
 }

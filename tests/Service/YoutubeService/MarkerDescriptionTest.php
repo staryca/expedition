@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Tests\Service\YoutubeService;
 
 use App\Entity\Additional\FileMarkerAdditional;
+use App\Entity\File;
 use App\Entity\FileMarker;
 use App\Entity\Type\CategoryType;
+use App\Entity\Type\FileType;
 use App\Helper\TextHelper;
 use App\Repository\FileMarkerRepository;
 use App\Service\YoutubeService;
@@ -33,7 +35,7 @@ class MarkerDescriptionTest extends TestCase
     #[DataProvider('dataMarkers')]
     public function testMarkerDescription(string $exceptedDescription, int $category, array $additional): void
     {
-        $marker = new FileMarker();
+        $marker = new FileMarker(new File(FileType::TYPE_OTHER));
         $marker->setCategory($category);
         $marker->setAdditional($additional);
 

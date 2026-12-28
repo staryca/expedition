@@ -36,12 +36,12 @@ use App\Entity\Type\TaskStatus;
 use App\Entity\Type\UserRoleType;
 use App\Entity\User;
 use App\Entity\UserReport;
-use App\Entity\Video;
 use App\Helper\TextHelper;
 use App\Repository\TagRepository;
 use App\Service\LocationService;
 use App\Service\SubjectService;
 use App\Service\UserService;
+use App\Service\YoutubeService;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Doctrine\DBAL\Exception;
@@ -329,13 +329,12 @@ class ReportManager
                     $report->addBlock($reportBlock);
 
                     foreach ($block->files as $fileData) {
-                        $file = new File();
-                        $file->setType(FileType::TYPES_BSU_CONVERTER[$fileData['type']]);
+                        $file = new File(FileType::TYPES_BSU_CONVERTER[$fileData['type']]);
                         $file->setSizeText($fileData['size']);
                         $file->setProcessed(true);
 
                         $pos = mb_strrpos($fileData['full_path'], '/');
-                        $file->setFilename(
+                        $file->setName(
                             false !== $pos ? mb_substr($fileData['full_path'], $pos + 1) : $fileData['full_path']
                         );
                         $file->setUrl(false !== $pos ? mb_substr($fileData['full_path'], 0, $pos) : null);
@@ -507,15 +506,14 @@ class ReportManager
                 $report->addBlock($reportBlock);
 
                 if (count($block->getEpisodes()) > 0) {
-                    $file = new File();
-                    $file->setType(FileType::TYPE_VIRTUAL_CONTENT_LIST);
+                    $file = new File(FileType::TYPE_VIRTUAL_CONTENT_LIST);
                     $file->setProcessed(true);
 
                     $reportBlock->addFile($file);
                     $this->entityManager->persist($file);
 
                     foreach ($block->getEpisodes() as $episode) {
-                        $fileMarker = FileMarker::makeFromEpisode($episode, $episodesAsNotes);
+                        $fileMarker = FileMarker::makeFromEpisode($file, $episode, $episodesAsNotes);
 
                         foreach ($episode->tags as $tag) {
                             $tag = mb_strtolower($tag);
@@ -536,11 +534,10 @@ class ReportManager
 //            $report->setPhoto($reportData->photo);
 //            $report->setPhotoUrl($reportData->photoUrl);
                 if ($reportData->photoUrl && !empty(trim($reportData->photoUrl))) {
-                    $file = new File();
-                    $file->setType(FileType::TYPE_SCAN_NOTES);
+                    $file = new File(FileType::TYPE_SCAN_NOTES);
                     $file->setProcessed(false);
                     $file->setUrl($reportData->photoUrl);
-                    $file->setFilename($reportData->photo);
+                    $file->setName($reportData->photo);
 
                     $reportBlock->addFile($file);
                     $this->entityManager->persist($file);
@@ -655,18 +652,20 @@ class ReportManager
         $files = [];
 
         foreach ($filesData as $fileDto) {
-            $file = new File();
-            $file->setType($fileDto->type);
+            $file = new File($fileDto->type);
             $file->setPath($fileDto->path);
-            $file->setFilename($fileDto->name);
+            $file->setName($fileDto->name);
             $file->setComment($fileDto->notes);
             $file->setProcessed(true);
+            if (FileType::TYPE_YOUTUBE === $fileDto->type) {
+                $file->setUrl(YoutubeService::getYoutubeLink($file->getName()));
+            }
 
             $this->entityManager->persist($file);
             $files[] = $file;
 
             foreach ($fileDto->markers as $markerDto) {
-                $fileMarker = new FileMarker();
+                $fileMarker = new FileMarker($file);
                 $fileMarker->setCategory($markerDto->category ?? CategoryType::OTHER);
                 $fileMarker->setStartTime(
                     $markerDto->timeFrom
@@ -689,17 +688,6 @@ class ReportManager
 
                 $file->addFileMarker($fileMarker);
                 $this->entityManager->persist($fileMarker);
-
-                if ($markerDto->youtubeItem) {
-                    $video = new Video();
-                    $video->setCode($markerDto->youtubeItem->id);
-                    $video->setTitle($markerDto->youtubeItem->title);
-                    $video->setDescription($markerDto->youtubeItem->description);
-                    $video->setPublishAt($markerDto->youtubeItem->publishedAt);
-
-                    $fileMarker->setVideo($video);
-                    $this->entityManager->persist($video);
-                }
             }
         }
 
@@ -828,8 +816,7 @@ class ReportManager
      */
     public function saveReportsFromYoutubeItems(Expedition $expedition, array $youtubeItems, ?User $user): array
     {
-        $fileDto = new FileDto('');
-        $fileDto->type = FileType::TYPE_VIDEO;
+        $files = [];
 
         $reportKey = 0;
         $blockKey = 0;
@@ -849,21 +836,25 @@ class ReportManager
             $blockDto = new ReportBlockDataDto();
             $blockDto->type = ReportBlockType::TYPE_EVENT_RECORD;
 
+            $fileDto = new FileDto('');
+            $fileDto->type = FileType::TYPE_YOUTUBE;
+            $fileDto->name = $youtubeItem->id;
+
             $marker = new FileMarkerDto();
             $marker->category = CategoryType::detectCategory($youtubeItem->title, $youtubeItem->description);
             $marker->name = $youtubeItem->title;
             $marker->notes = $youtubeItem->description;
-            $marker->youtubeItem = $youtubeItem;
             $marker->others[FileMarkerDto::OTHER_PUBLISH_DATE] = $youtubeItem->publishedAt;
             $marker->blockKey = $blockKey;
             $marker->reportKey = $reportKey;
 
             $fileDto->markers[] = $marker;
+            $files[] = $fileDto;
 
             $reportDataDto->blocks[$blockKey] = $blockDto;
             $reportsData[$reportKey++] = $reportDataDto;
         }
 
-        return $this->saveReportsWithFiles($expedition, [], [], $reportsData, [$fileDto]);
+        return $this->saveReportsWithFiles($expedition, [], [], $reportsData, $files);
     }
 }

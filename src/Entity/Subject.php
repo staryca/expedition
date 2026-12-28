@@ -48,7 +48,7 @@ class Subject
      * @var Collection<int, File>
      */
     #[ORM\OneToMany(targetEntity: File::class, mappedBy: 'subject')]
-    #[ORM\OrderBy(['filename' => 'ASC', 'id' => 'ASC'])]
+    #[ORM\OrderBy(['name' => 'ASC', 'id' => 'ASC'])]
     private Collection $files;
 
     #[ORM\Column(nullable: true)]
