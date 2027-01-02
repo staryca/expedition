@@ -144,10 +144,15 @@ class FileMarkerRepository extends ServiceEntityRepository
      * @param Expedition $expedition
      * @param bool|null $updated
      * @param bool $random
+     * @param bool|null $published
      * @return array<FileMarker>
      */
-    public function getMarkersWithFullObjects(Expedition $expedition, ?bool $updated = null, bool $random = false): array
-    {
+    public function getMarkersWithFullObjects(
+        Expedition $expedition,
+        ?bool $updated = null,
+        bool $random = false,
+        ?bool $published = null,
+    ): array {
         $qb = $this->createQueryBuilder('fm')
             ->addSelect('f')
             ->addSelect('rb')
@@ -166,6 +171,18 @@ class FileMarkerRepository extends ServiceEntityRepository
         if (null !== $updated) {
             $qb->andWhere('f.updated = :updated')
                 ->setParameter('updated', $updated ? 'TRUE' : 'FALSE');
+        }
+
+        if (null !== $published) {
+            if ($published) {
+                $qb->andWhere('f.publishAt < :now')
+                    ->setParameter('now', Carbon::now());
+            } else {
+                $qb->andWhere(
+                    $qb->expr()->orX('f.publishAt > :now', 'f.publishAt IS NULL')
+                );
+            }
+            $qb->setParameter('now', Carbon::now());
         }
 
         if ($random) {

@@ -128,10 +128,11 @@ class VopisDetailedHandlerTest extends TestCase
         $report = $reportsData[2];
         $this->assertEquals('в. Пожарцы, Пастаўскі раён', $report->place);
         $this->assertEquals('27/10/1987', $report->dateAction->format('d/m/Y'));
-        $this->assertCount(2, $report->blocks);
-        $this->assertCount(2, $report->blocks[0]->informantKeys);
+        $this->assertCount(3, $report->blocks);
+        $this->assertCount(1, $report->blocks[0]->informantKeys);
         $this->assertContains(1, $report->blocks[0]->informantKeys);
-        $this->assertContains(2, $report->blocks[0]->informantKeys);
+        $this->assertCount(1, $report->blocks[1]->informantKeys);
+        $this->assertContains(1, $report->blocks[0]->informantKeys);
 
         $report = $reportsData[3];
         $this->assertEquals('в. Велеўшчына, Лепельскі раён', $report->place);

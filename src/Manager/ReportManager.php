@@ -29,6 +29,7 @@ use App\Entity\Subject;
 use App\Entity\Tag;
 use App\Entity\Task;
 use App\Entity\Type\CategoryType;
+use App\Entity\Type\FileStatus;
 use App\Entity\Type\FileType;
 use App\Entity\Type\OrganizationType;
 use App\Entity\Type\ReportBlockType;
@@ -657,6 +658,7 @@ class ReportManager
             $file->setName($fileDto->name);
             $file->setComment($fileDto->notes);
             $file->setProcessed(true);
+            $file->setStatus(FileStatus::PROCESSED);
             if (FileType::TYPE_YOUTUBE === $fileDto->type) {
                 $file->setUrl(YoutubeService::getYoutubeLink($file->getName()));
             }

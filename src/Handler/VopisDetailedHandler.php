@@ -108,6 +108,7 @@ class VopisDetailedHandler
                     if (
                         $blockKey < 0
                         || $reports[$reportKey]->blocks[$blockKey]->organizationKey !== $marker->organizationKey
+                        || $reports[$reportKey]->blocks[$blockKey]->getInformantKeysHash() !== $marker->getInformantKeysHash()
                         || CategoryType::CHANGE_INFORMANTS === $marker->category
                         || (CategoryType::ABOUT_RECORD === $marker->category && $markerKey > 0)
                     ) {
@@ -123,13 +124,6 @@ class VopisDetailedHandler
                         }
                         if (isset($marker->others[FileMarkerDto::OTHER_MENTION])) {
                             $reports[$reportKey]->blocks[$blockKey]->additional['mention'] = $marker->others[FileMarkerDto::OTHER_MENTION];
-                        }
-                    } else {
-                        // Add other informants in block
-                        foreach ($marker->informantKeys as $informantKey) {
-                            if (!in_array($informantKey, $reports[$reportKey]->blocks[$blockKey]->informantKeys)) {
-                                $reports[$reportKey]->blocks[$blockKey]->informantKeys[] = $informantKey;
-                            }
                         }
                     }
                     $marker->blockKey = $blockKey;

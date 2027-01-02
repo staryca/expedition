@@ -326,7 +326,7 @@ class VideoKozHandler
     /**
      * @throws \Exception
      */
-    public function getYoutubeList(int $expeditionId): array
+    public function getYoutubeList(int $expeditionId, bool $published): array
     {
         /** @var Expedition|null $expedition */
         $expedition = $this->expeditionRepository->find($expeditionId);
@@ -334,7 +334,7 @@ class VideoKozHandler
             throw new \Exception('The expedition {$expeditionId} is not found');
         }
 
-        $markers = $this->fileMarkerRepository->getMarkersWithFullObjects($expedition);
+        $markers = $this->fileMarkerRepository->getMarkersWithFullObjects($expedition, null, false, $published);
 
         $data = [];
 

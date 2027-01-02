@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\UrlGeneratorInterface;
 use App\Entity\Type\CategoryType;
 use App\Entity\Type\GenderType;
 use App\Handler\VopisNazinaHandler;
+use App\Service\ExpeditionSaveService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -19,6 +20,7 @@ class ImportVopisNazinaController extends AbstractController
 
     public function __construct(
         private readonly VopisNazinaHandler $handler,
+        private readonly ExpeditionSaveService $expeditionSaveService,
     ) {
     }
 
@@ -28,6 +30,7 @@ class ImportVopisNazinaController extends AbstractController
         $subjects = $this->handler->checkFile(self::FILENAME);
 
         $data = [];
+        $data['file'] = self::FILENAME;
         $data['errors_type'] = [];
         $data['errors_location'] = [];
         $data['errors_dance'] = [];
@@ -78,6 +81,8 @@ class ImportVopisNazinaController extends AbstractController
 
         $data['subjects'] = $subjects;
         $data['link'] = $this->generateUrl('app_import_vopis_nazina_save', [], UrlGeneratorInterface::ABS_URL);
+
+        $data += $this->expeditionSaveService->getLastIds();
 
         return $this->render('import/show.json.result.html.twig', [
             'data' => $data,

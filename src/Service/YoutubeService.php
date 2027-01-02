@@ -10,6 +10,7 @@ use App\Entity\File;
 use App\Entity\FileMarker;
 use App\Entity\Informant;
 use App\Entity\Type\CategoryType;
+use App\Entity\Type\FileStatus;
 use App\Helper\TextHelper;
 use App\Repository\FileMarkerRepository;
 use App\Repository\UserRepository;
@@ -487,6 +488,7 @@ class YoutubeService
 
         if (!is_string($result)) {
             $file->setScheduled(true);
+            $file->setStatus(FileStatus::PUBLISHED);
         }
 
         return $result;
@@ -521,6 +523,7 @@ class YoutubeService
 
         if (!is_string($result)) {
             $file->setActive(true);
+            $file->setStatus(FileStatus::PUBLISHED);
         }
 
         return $result;
@@ -609,36 +612,50 @@ class YoutubeService
         $result['deleted_from_playlist'] = 0;
         $result['added_to_playlist'] = 0;
 
-        try {
-            $list = $youtube->playlistItems->listPlaylistItems('snippet', ['playlistId' => $playlist, 'maxResults' => 50]);
-        } catch (Exception $e) {
-            $result['error'] = $e->getMessage();
-            $result['error_playlist'] = $playlist;
+        $queryParams = [
+            'playlistId' => $playlist,
+            'maxResults' => 50,
+        ];
 
-            return $result;
-        }
+        $amountItems = 1;
+        $count = 0;
+        while ($count < $amountItems) {
+            try {
+                $list = $youtube->playlistItems->listPlaylistItems('snippet', $queryParams);
+            } catch (Exception $e) {
+                $result['error'] = $e->getMessage();
+                $result['error_playlist'] = $playlist;
 
-        $items = $list->getItems();
-        foreach ($items as $item) {
-            $videoId = $item->getSnippet()->getResourceId()->getVideoId();
-            $result['videos_in_playlist'][] = $videoId;
-
-            $markerId = array_search($videoId, $videoIds);
-            if (false !== $markerId) {
-                ++$result['in_playlist'];
-                unset($videoIds[$markerId]);
-            } else {
-                try {
-                    $youtube->playlistItems->delete($item->id);
-                } catch (\Exception $e) {
-                    $result['error'] = $e->getMessage();
-                    $result['error_video'] = $videoId;
-
-                    return $result;
-                }
-
-                ++$result['deleted_from_playlist'];
+                return $result;
             }
+
+            foreach ($list->getItems() as $item) {
+                $videoId = $item->getSnippet()->getResourceId()->getVideoId();
+                ++$count;
+
+                $result['videos_in_playlist'][] = $videoId;
+
+                $markerId = array_search($videoId, $videoIds);
+                if (false !== $markerId) {
+                    ++$result['in_playlist'];
+                    unset($videoIds[$markerId]);
+                } else {
+                    try {
+                        $youtube->playlistItems->delete($item->id);
+                    } catch (\Exception $e) {
+                        $result['error'] = $e->getMessage();
+                        $result['error_video'] = $videoId;
+
+                        return $result;
+                    }
+
+                    ++$result['deleted_from_playlist'];
+                }
+            }
+
+            $amountItems = $list->getPageInfo()->getTotalResults();
+            $nextPage = $list->nextPageToken;
+            $queryParams['pageToken'] = $nextPage;
         }
 
         foreach ($videoIds as $markerId => $videoId) {
@@ -666,11 +683,6 @@ class YoutubeService
         }
 
         return $result;
-    }
-
-    public static function getPlaylistLink(string $playlistId): string
-    {
-        return 'https://www.youtube.com/playlist?list=' . $playlistId;
     }
 
     public function getMarkerDescription(FileMarker $fileMarker): string
@@ -808,6 +820,8 @@ class YoutubeService
             foreach ($list->getItems() as $item) {
                 $videoIds[] = $item->getId()->videoId;
             }
+            $amountItems = $list->getPageInfo()->getTotalResults();
+            $nextPage = $list->nextPageToken;
 
             $list = $youtube->videos->listVideos('id,snippet', ['id' => implode(',', $videoIds)]);
             foreach ($list->getItems() as $item) {
@@ -822,12 +836,6 @@ class YoutubeService
                 ++$count;
             }
 
-            if (0 === $count) {
-                break;
-            }
-
-            // $amountItems = $list->getPageInfo()->getTotalResults();
-            $nextPage = $list->nextPageToken;
             $queryParams['pageToken'] = $nextPage;
         }
 
@@ -862,5 +870,10 @@ class YoutubeService
         }
 
         return null;
+    }
+
+    public static function getPlaylistLink(string $playlistId): string
+    {
+        return 'https://www.youtube.com/playlist?list=' . $playlistId;
     }
 }

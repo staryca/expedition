@@ -55,11 +55,7 @@ class LocationService
             [self::DISTRICT, self::DISTRICT, self::REGION, self::REGION, ' ', '-', '-', '-'],
             TextHelper::replaceLetters($fullPlace)
         );
-        $fullPlace = str_replace(
-            ['с\савет', 'с/савет', 'сельсавет'],
-            self::SUBDISTRICT_SHORT,
-            TextHelper::replaceLetters($fullPlace)
-        );
+        $fullPlace = self::replaceSubDistrictDetector($fullPlace);
         $fullPlace = self::addComma($fullPlace, self::DISTRICT);
         $fullPlace = self::addComma($fullPlace, self::SUBDISTRICT_SHORT);
         $fullPlace = self::addComma($fullPlace, self::REGION);
@@ -437,6 +433,12 @@ class LocationService
     {
         $place = TextHelper::cleanManySpaces($place);
 
+        $parts = TextHelper::explodeBySeparatorAndBrackets(',', self::replaceSubDistrictDetector($place));
+        if (count($parts) == 2 && str_contains($parts[1], self::SUBDISTRICT_SHORT) && null === $subDistrict) {
+            $place = $parts[0];
+            $subDistrict = $parts[1];
+        }
+
         if (!empty($district)) {
             $district = str_replace(['р.', 'р-н'], LocationService::DISTRICT, $district);
             if (!str_contains($district, LocationService::DISTRICT)) {
@@ -556,5 +558,14 @@ class LocationService
         }
 
         return $variants;
+    }
+
+    private static function replaceSubDistrictDetector(string $text): string
+    {
+        return str_replace(
+            ['с\савет', 'с/савет', 'сельсавет'],
+            self::SUBDISTRICT_SHORT,
+            $text
+        );
     }
 }

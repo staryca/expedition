@@ -108,7 +108,7 @@ class VopisDetailedHandlerTest extends TestCase
         $report = $reportsData[0];
         $this->assertEquals('в. Празарокі, Глыбоцкі раён', $report->place);
         $this->assertEquals('01/01/1971', $report->dateAction->format('d/m/Y'));
-        $this->assertCount(1, $report->blocks);
+        $this->assertCount(2, $report->blocks);
 
         $report = $reportsData[1];
         $this->assertEquals('в. Пожарцы, Пастаўскі раён', $report->place);
@@ -118,11 +118,15 @@ class VopisDetailedHandlerTest extends TestCase
         $report = $reportsData[2];
         $this->assertEquals('в. Руднікі`, Глыбоцкі раён', $report->place);
         $this->assertEquals('01/01/1971', $report->dateAction->format('d/m/Y'));
-        $this->assertCount(1, $report->blocks);
-        $this->assertCount(4, $report->blocks[0]->informantKeys);
-        $this->assertContains(4, $report->blocks[0]->informantKeys);
-        $this->assertContains(5, $report->blocks[0]->informantKeys);
-        $this->assertContains(6, $report->blocks[0]->informantKeys);
-        $this->assertContains(7, $report->blocks[0]->informantKeys);
+        $this->assertCount(5, $report->blocks);
+        $this->assertCount(0, $report->blocks[0]->informantKeys);
+        $this->assertCount(1, $report->blocks[1]->informantKeys);
+        $this->assertContains(4, $report->blocks[1]->informantKeys);
+        $this->assertCount(1, $report->blocks[2]->informantKeys);
+        $this->assertContains(5, $report->blocks[2]->informantKeys);
+        $this->assertCount(0, $report->blocks[3]->informantKeys);
+        $this->assertCount(2, $report->blocks[4]->informantKeys);
+        $this->assertContains(6, $report->blocks[4]->informantKeys);
+        $this->assertContains(7, $report->blocks[4]->informantKeys);
     }
 }

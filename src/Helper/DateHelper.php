@@ -19,6 +19,9 @@ class DateHelper
         } else {
             try {
                 $result = Carbon::createFromFormat('d.m.Y', $date);
+                if ($result->year < 20) {
+                    $result->year += 2000;
+                }
                 if ($result->year < 100) {
                     $result->year += 1900;
                 }

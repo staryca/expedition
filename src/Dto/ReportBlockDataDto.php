@@ -7,9 +7,12 @@ namespace App\Dto;
 use App\Entity\Type\InformationType;
 use App\Entity\Type\ReportBlockType;
 use App\Parser\Columns\KoboReportColumns;
+use App\Traits\InformantsOrganizationKeysTrait;
 
 class ReportBlockDataDto
 {
+    use InformantsOrganizationKeysTrait;
+
     public ?string $code = null;
 
     public ?string $description = null;
@@ -17,15 +20,10 @@ class ReportBlockDataDto
     /** @var array<int, EpisodeDto> */
     private array $episodes = [];
 
-    /** @var array<int> */
-    public array $informantKeys = [];
-
     /** @var array<InformantDto> */
     public array $informants = [];
 
     public ?OrganizationDto $organization = null;
-
-    public ?int $organizationKey = null;
 
     /** @var array<string> */
     public array $tags = [];

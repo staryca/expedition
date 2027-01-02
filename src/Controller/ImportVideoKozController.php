@@ -44,6 +44,7 @@ class ImportVideoKozController extends AbstractController
     private const int EXPEDITION_ID = 9;// 9
     private const int USER_ID = 6; // 6 - Kozenka
     private const string FILENAME = '../var/data/video_koz/vit.csv';
+    private const bool PUBLISHED = false;
 
     public function __construct(
         private readonly VideoKozHandler $videoKozHandler,
@@ -168,9 +169,9 @@ class ImportVideoKozController extends AbstractController
     public function list(): Response
     {
         try {
-            $data = $this->videoKozHandler->getYoutubeList(self::EXPEDITION_ID);
+            $data = $this->videoKozHandler->getYoutubeList(self::EXPEDITION_ID, self::PUBLISHED);
         } catch (\Exception $exception) {
-            throw $this->createNotFoundException($exception->getMessage());
+            throw $this->createNotFoundException($exception->getMessage(), $exception);
         }
 
         $stat = $data[0]['stat'];

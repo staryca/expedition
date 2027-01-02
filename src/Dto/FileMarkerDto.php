@@ -6,10 +6,13 @@ namespace App\Dto;
 
 use App\Entity\Dance;
 use App\Entity\Ritual;
+use App\Traits\InformantsOrganizationKeysTrait;
 use Carbon\Carbon;
 
 class FileMarkerDto extends PlaceDto
 {
+    use InformantsOrganizationKeysTrait;
+
     // To reportBlock
     public const string OTHER_RECORD = 'record';
     // To informant
@@ -39,9 +42,6 @@ class FileMarkerDto extends PlaceDto
     public bool $isNewBlock = false;
 
     // To reportBlock
-    /** @var array<int> */
-    public array $informantKeys = [];
-    public ?int $organizationKey = null;
     public ?int $reportKey = null;
     public ?int $blockKey = null;
 

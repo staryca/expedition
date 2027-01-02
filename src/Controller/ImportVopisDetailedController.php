@@ -9,17 +9,19 @@ use App\Dto\FileMarkerDto;
 use App\Entity\Type\CategoryType;
 use App\Entity\Type\GenderType;
 use App\Handler\VopisDetailedHandler;
+use App\Service\ExpeditionSaveService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 class ImportVopisDetailedController extends AbstractController
 {
-    private const int EXPEDITION_ID = 3; // 3
+    private const int EXPEDITION_ID = 853; // 3
     private const string FILENAME = '../var/data/vopis_detailed/vit_koz.csv';
 
     public function __construct(
         private readonly VopisDetailedHandler $handler,
+        private readonly ExpeditionSaveService $expeditionSaveService,
     ) {
     }
 
@@ -29,6 +31,7 @@ class ImportVopisDetailedController extends AbstractController
         $subjects = $this->handler->checkFile(self::FILENAME);
 
         $data = [];
+        $data['file'] = self::FILENAME;
         $data['errors_type'] = [];
         $data['errors_location'] = [];
         $data['errors_date'] = [];
@@ -81,6 +84,8 @@ class ImportVopisDetailedController extends AbstractController
 
         $data['subjects'] = $subjects;
         $data['link'] = $this->generateUrl('app_import_vopis_detailed_save', [], UrlGeneratorInterface::ABS_URL);
+
+        $data += $this->expeditionSaveService->getLastIds();
 
         return $this->render('import/show.json.result.html.twig', [
             'data' => $data,

@@ -10,6 +10,7 @@ use App\Dto\SubjectDto;
 use App\Entity\Type\CategoryType;
 use App\Entity\Type\FileType;
 use App\Entity\Type\SubjectType;
+use App\Helper\DateHelper;
 use App\Helper\TextHelper;
 use App\Parser\Columns\VopisDetailedColumns;
 use App\Service\CategoryService;
@@ -119,14 +120,9 @@ class VopisDetailedParser extends BaseParser
 
                 $date = trim($record[VopisDetailedColumns::DATE]);
                 if ('' !== $date) {
-                    if (4 === strlen($date)) {
-                        $marker->dateAction = Carbon::createFromDate($date, 1, 1); // 01/01 as unknown
-                    } else {
-                        try {
-                            $marker->dateAction = Carbon::createFromFormat('d.m.Y', $date);
-                        } catch (\Exception $e) {
-                            throw new \Exception(sprintf('Bad date "%s", row #%d: %s', $date, $key, $content));
-                        }
+                    $marker->dateAction = DateHelper::getDate($date);
+                    if (null === $marker->dateAction) {
+                        throw new \Exception(sprintf('Bad date "%s", row #%d: %s', $date, $key, $content));
                     }
                 }
 
